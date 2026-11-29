@@ -336,8 +336,57 @@ Metodología: `qs -p modules/quickshell` contra la sesión Hyprland real (mismo 
 
 ---
 
-## 14. Estado de ratificación
+## 14. Fase 3 — feedback post-switch (color del marco + regla de comentarios)
 
-Fases 0.5 (spike, aprobado), 2 (`ShellConfig.qml`) y 3 (marco + exclusiones) completas y verificadas con `nixos-rebuild build` + verificación en vivo vía `qs -p`. **Pendiente de tu `switch` real y tu revisión en pantalla (§13.4) antes de arrancar la Fase 4** (barra lateral por entries). Este documento se actualiza (no se reescribe) a medida que cada fase se completa, mismo patrón de addendums que `NIXOS_ARCHITECTURE_HITO_004.md`.
+Jerimy confirmó marco y márgenes correctos tras el switch real. Dos items:
+
+1. **Marco verde oliva/café.** El token era `Theme.tintSurface(Theme.surface, Theme.activeAccent, 0.6)` — mezclaba el acento matugen-derivado (naranja, `#ff9070` para el wallpaper activo) a muy baja luminosidad. El mockup usa fondo plano (`t.bg`), sin mezclar acento en superficies base. Fix: `frameColor: Theme.surface` directo (commit `3e06092`).
+2. **Git tree dirty.** El cambio de firewall IoT (pre-existente, ajeno a este hito) seguía sin commitear. Se movió a `master` (commit `14a08fa`), no a esta rama.
+
+Regla nueva adoptada desde esta sesión: **sin comentarios en código** (QML/Nix/Lua/shell) — ver `CLAUDE.md` en la raíz del repo. Los comentarios ya escritos en este hito se retiraron (commit `f785d8f`); el porqué de cada decisión vive solo en este documento de ahora en más.
+
+---
+
+## 15. Fase 4 — Barra lateral por entries (completa, en espera del `switch` real)
+
+### 15.1 Qué se construyó
+
+- `ShellConfig.barEntries` (`["Logo","Workspaces","Clock","Tray","StatusIcons","Power"]`) recorrido por un `Repeater`+`Loader` dinámico en `Bar.qml` — agregar/quitar/reordenar módulos es un cambio en `home.nix`, no en QML.
+- `modules/bar/entries/`: `Logo.qml`, `Workspaces.qml` (píldora vertical, punto activo crece en alto 8→26px en vez de ancho), `Clock.qml` (HH/MM JetBrains Mono + línea de acento + día, `Layout.fillHeight` propio), `Tray.qml` (Discord/Google Chat/Spotify), `StatusIcons.qml` (wifi/HDMI condicional/bluetooth/batería), `Power.qml`.
+- `components/IconButton.qml`: botón circular reusado por Tray/StatusIcons/Power, con señales `clicked`/`middleClicked`/`rightClicked` (esquema de 3 clics del Tray, decisión §8.4).
+- Íconos: Material Symbols Rounded por **codepoint PUA directo** (`\u{XXXX}`), no por ligadura de texto — ver §15.3. Fuentes `rubik`+`material-symbols` agregadas a `fonts.packages`.
+- Se retiran (borran, no solo desinstancian) `modules/bar/{AppLaunchers,Capsule,SystemCapsules,Workspaces}.qml` — su lógica ya migró a `entries/`. `CircularGauge.qml` se mantiene (lo usa `PerformanceGauges.qml` del Dashboard).
+- `Theme.qml` gana `discord`/`googleChat`/`spotify`/`textOnDanger`/`fontUI`/`fontIcons`; `danger` pasó de `#f38ba8` a `#ff6b8b` (tabla del mockup).
+
+### 15.2 Bugs reales encontrados en vivo
+
+1. **`Frame` tapaba los íconos de la barra por completo.** `Frame` y `Bar` son `PanelWindow` separadas en la misma capa (Top); Hyprland apiló `Frame` encima, y su franja izquierda opaca escondía todo lo que `Bar` dibujaba debajo. Fix: se quitó la franja izquierda de `Frame.qml` — `Bar.qml` pinta su propio fondo (mismo `Theme.surface`) y es la única dueña visual de esa franja.
+2. **`Bar` se encogía igual que `Frame` en la Fase 3.** Mismo bug de `exclusionMode`: sin `WlrLayershell.exclusionMode: ExclusionMode.Ignore`, Hyprland la corría a `x=96` (dos reservas de 48px acumuladas — la de producción + la de la propia barra). Mismo fix que Frame.qml.
+3. **Los íconos de Material Symbols mostraban el texto literal** (“wifi”, “forum”, etc.) en vez del glifo. Se probó `font.features` con `liga`/`dlig` (no tuvo efecto) y con `rlig`/`rclt` (las features reales del GSUB de la fuente, confirmadas con `fonttools`/`ttx` — tampoco tuvieron efecto, Qt no las aplica). Fix real: usar el **codepoint Unicode PUA directo** de cada glifo (ej. `wifi` = `U+E63E`), extraído del `cmap` de la fuente con `ttx`. Verificado independientemente renderizando el `.ttf` directo con ImageMagick (`-font <ruta> label:...`): snowflake/wifi/power confirmados pixel a pixel, sin pasar por fontconfig.
+
+### 15.3 Limitación de esta verificación — fontconfig
+
+Los glifos correctos **no se pudieron ver en la prueba en vivo** (`qs -p`) porque `material-symbols`/`rubik` recién se agregaron a `fonts.packages` — fontconfig no los registra hasta un `switch` real, así que Qt cae a una fuente de reemplazo cualquiera en esos codepoints (de ahí los símbolos random de la captura de esta ronda). El código está verificado correcto por dos vías independientes (cmap de la fuente + render directo del `.ttf`), pero falta la confirmación visual final post-switch.
+
+### 15.4 Qué correr vos y qué revisar en pantalla
+
+1. **Comando:** `nix-rebuild-fast`.
+2. **Qué revisar:**
+   - Barra lateral visible a la izquierda, con: copo de nieve arriba, píldora de workspaces (el activo se alarga verticalmente), reloj centrado (HH/MM + línea + día), píldora de Discord/Google Chat/Spotify, píldora de wifi/bluetooth/batería (+ ícono de monitor solo si hay HDMI conectado), botón de power al fondo.
+   - **Los íconos deben verse como símbolos reales** (copo de nieve, wifi, etc.), no como texto ni como símbolos random — si siguen mal, avisame (sería indicio de que `rubik`/`material-symbols` no se instalaron bien).
+   - Click en wifi/bluetooth abre sus paneles de siempre; click en power abre el menú de 5 acciones (sigue en su posición top-right de siempre, todavía no se reubicó — eso es trabajo de popouts, no de esta fase).
+   - Clic medio en Discord/Spotify enfoca/lanza la app (atajo directo). Clic izquierdo en Tray no hace nada todavía (placeholder, llega en la Fase 7).
+3. **Pendiente, no bloqueante:** no hay ningún disparador para `NotificationCenter` en la barra nueva (el bell icon de Hito 004 no estaba en el mockup aprobado) — ¿querés un atajo de teclado para abrirlo mientras tanto, o lo dejamos para cuando se diseñen los popouts?
+
+### 15.5 Cómo volver atrás
+
+- `sudo nixos-rebuild switch --rollback` — vuelve a la generación anterior (con el marco de la Fase 3 pero sin barra, o sin marco si rollback 2 veces).
+- `git revert e94894b` (Fase 4) — deja el marco de la Fase 3 sin barra. Sumar `git revert 3e06092` si también se quiere revertir el fix de color (no recomendado, ese ya está aprobado).
+
+---
+
+## 16. Estado de ratificación
+
+Fases 0.5, 2, 3 (+ fix de color) y 4 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de tu `switch` real y confirmación de íconos (§15.3/§15.4) antes de la Fase 5** (pestaña central de ventana activa). Este documento se actualiza (no se reescribe) a medida que cada fase se completa.
 
 **FIN DEL CHECKPOINT — Hito 006, Fase 3 completa, a la espera de tu switch + ok para Fase 4**
