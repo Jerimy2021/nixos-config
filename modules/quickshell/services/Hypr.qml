@@ -83,7 +83,31 @@ Singleton {
         }
     }
 
-    Component.onCompleted: refreshClients()
+    property var activeClient: null
+
+    function refreshActiveClient() {
+        activeClientProc.running = true;
+    }
+
+    Process {
+        id: activeClientProc
+        command: ["hyprctl", "activewindow", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    var parsed = JSON.parse(text);
+                    root.activeClient = parsed && parsed.class ? parsed : null;
+                } catch (e) {
+                    root.activeClient = null;
+                }
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        refreshClients();
+        refreshActiveClient();
+    }
 
     Connections {
         target: Hyprland
@@ -107,6 +131,9 @@ Singleton {
             // move de cualquier ventana.
             if (n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "windowtitlev2") {
                 root.refreshClients();
+            }
+            if (n === "activewindow" || n === "activewindowv2" || n === "closewindow" || n === "windowtitlev2" || n.indexOf("workspace") === 0) {
+                root.refreshActiveClient();
             }
         }
     }

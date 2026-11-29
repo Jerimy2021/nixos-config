@@ -4,6 +4,7 @@ import Quickshell
 import qs.services
 import qs.modules.frame
 import qs.modules.bar
+import qs.modules.topTabs
 import qs.modules.dashboard
 import qs.modules.notifications
 import qs.modules.powermenu
@@ -22,6 +23,7 @@ ShellRoot {
     FrameExclusions {}
     Frame {}
     Bar {}
+    ActiveWindowTab {}
     Dashboard {}
     WallpaperPickerPopup {}
     NotificationPopups {}
