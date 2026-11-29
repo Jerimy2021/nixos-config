@@ -3,27 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Tokens + toggles del shell (Hito 006). Los valores de abajo son el
-// fallback para desarrollo directo (`qs -p modules/quickshell`, que no pasa
-// por home.nix) — en el sistema desplegado, home.nix genera
-// config/shell-config.json (ver hosts/laptop/home.nix, derivación
-// `quickshellModule`) a partir de un solo atributo Nix, para poder cambiar
-// estos valores sin tocar QML. Mismo patrón de "archivo compartido, no IPC
-// nuevo" que ya usan WorkspaceSync (active-accent.json) / WallpaperPalette
-// (palette.json) — ver NIXOS_ARCHITECTURE_HITO_006.md §2.1.
-//
-// Estructura plana (no QtObject anidado por sección) a propósito: un
-// singleton que recarga sus valores de forma asíncrona al cambiar el JSON
-// en disco (FileView.watchChanges) necesita poder reasignar cada valor
-// individualmente sin reconstruir sub-objetos — más simple de mantener
-// reactivo que `border.thickness`/`bar.width` anidados.
 Singleton {
     id: root
 
     readonly property string configPath: "/home/jerimy/.config/quickshell/config/shell-config.json"
 
-    // --- Defaults (ver NIXOS_ARCHITECTURE_HITO_006.md §3 para el origen
-    // de cada número — extraídos de docs/mockups/Barra03.dc.html) ---
     property int borderThickness: 10
     property int borderRounding: 25
     property int barWidth: 48
@@ -63,12 +47,8 @@ Singleton {
             try {
                 root.applyFrom(JSON.parse(text()));
             } catch (e) {
-                // JSON corrupto/incompleto — se queda con los defaults ya aplicados.
             }
         }
-        // No existe todavía (ej. `qs -p modules/quickshell` en desarrollo
-        // directo, sin pasar por home.nix) — se queda con los defaults de
-        // arriba, sin tirar error.
         onLoadFailed: {}
     }
 }
