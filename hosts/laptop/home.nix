@@ -9,6 +9,43 @@ let
     mkdir -p $out/etc/xdg/menus
     cp ${../../modules/kde-integration/applications.menu} $out/etc/xdg/menus/applications.menu
   '';
+
+  # Hito 006 (ver docs/NIXOS_ARCHITECTURE_HITO_006.md §2.1): tokens +
+  # toggles del shell, fuente única de verdad — ShellConfig.qml los lee
+  # desde config/shell-config.json (generado más abajo) sin que cambiarlos
+  # requiera tocar QML.
+  shellConfig = {
+    border = {
+      thickness = 10;
+      rounding = 25;
+    };
+    bar = {
+      width = 48;
+      entries = [ "Logo" "Workspaces" "Clock" "Tray" "StatusIcons" "Power" ];
+    };
+    popouts = {
+      rounding = 22;
+    };
+    moduleGap = 10;
+    modules = {
+      activeWindow = true;
+      tray = true;
+      cloud = true;
+    };
+  };
+
+  # "quickshell".source necesita ser un único árbol — no se puede symlinkear
+  # el directorio completo Y manejar un archivo suelto adentro por separado
+  # (home-manager no compone xdg.configFile con paths que se pisan). Esta
+  # derivación copia el módulo estático y le agrega el JSON generado antes
+  # de que xdg.configFile lo tome como fuente — mismo patrón que
+  # `applicationsMenu` arriba.
+  quickshellModule = pkgs.runCommand "quickshell-module" { } ''
+    mkdir -p $out
+    cp -r ${../../modules/quickshell}/. $out/
+    mkdir -p $out/config
+    cp ${pkgs.writeText "shell-config.json" (builtins.toJSON shellConfig)} $out/config/shell-config.json
+  '';
 in
 {
   home.username = "jerimy";
@@ -162,7 +199,7 @@ in
 
   xdg.configFile = {
     "nvim".source = inputs.nvim-config;
-    "quickshell".source = ../../modules/quickshell;
+    "quickshell".source = quickshellModule;
     "hypr".source = ../../modules/hyprland;
     "rofi/rofi-border.rasi".source = ../../modules/rofi/rofi-border.rasi;
     "rofi/glass-window.rasi".source = ../../modules/rofi/glass-window.rasi;
