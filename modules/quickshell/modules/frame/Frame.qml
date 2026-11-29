@@ -62,7 +62,20 @@ Variants {
         readonly property int b: ShellConfig.borderThickness
         readonly property int barW: ShellConfig.barWidth
         readonly property int r: ShellConfig.borderRounding
-        readonly property color frameColor: Theme.tintSurface(Theme.surface, Theme.activeAccent, 0.6)
+        // Fix de feedback: el marco usaba Theme.tintSurface(surface, accent,
+        // 0.6) — mismo truco que Bar.qml (Hito 004 §16.3) para que la
+        // barra "siguiera" el acento. En el mockup (docs/mockups/
+        // Barra03.dc.html) el marco es literalmente `t.bg`, un token de
+        // fondo plano SIN mezclar el acento — el acento solo se usa en
+        // elementos puntuales (ícono activo, pill de workspace, línea bajo
+        // la pestaña), nunca en la superficie base. Confirmado en vivo que
+        // el tono "verde oliva/café" reportado era justo ese tinte: el
+        // acento derivado de matugen para el wallpaper actual es naranja
+        // (#ff9070, ver ~/.cache/quickshell/active-accent.json), y mezclar
+        // ese hue a muy baja luminosidad (la de Theme.surface, casi negra)
+        // da un marrón oscuro, no verde — pero de cualquier forma no es lo
+        // que pide el mockup. Theme.surface es flat.
+        readonly property color frameColor: Theme.surface
 
         // --- Franjas rectas: cubren todo el marco EXCEPTO el hueco rectangular
         // (sin redondear todavía) delimitado por barW/b en cada lado. ---
