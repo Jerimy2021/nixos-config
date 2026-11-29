@@ -385,8 +385,25 @@ Los glifos correctos **no se pudieron ver en la prueba en vivo** (`qs -p`) porqu
 
 ---
 
-## 16. Estado de ratificación
+## 16. Fase 4 — bug crítico de input y atajo de notificaciones
 
-Fases 0.5, 2, 3 (+ fix de color) y 4 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de tu `switch` real y confirmación de íconos (§15.3/§15.4) antes de la Fase 5** (pestaña central de ventana activa). Este documento se actualiza (no se reescribe) a medida que cada fase se completa.
+Íconos confirmados correctos tras el switch. Bug reportado: clic y selección de texto no funcionaban dentro de ninguna ventana (teclado sí, fullscreen sí) — `Frame.qml` cubre toda la pantalla sin `mask`, así que su input region por defecto es la pantalla completa y se come todos los clics aunque el hueco central sea visualmente transparente.
 
-**FIN DEL CHECKPOINT — Hito 006, Fase 3 completa, a la espera de tu switch + ok para Fase 4**
+Fix: `mask: Region { ... }` con un rect por franja (top/right/bottom) + uno por cada esquina cóncava del hueco — mismo patrón que `modules/drawers/Regions.qml` de caelestia-dots/shell. Verificado con `WAYLAND_DEBUG=1`: el `wl_surface.set_input_region` real queda exactamente del tamaño de esas franjas, sin nada sobre el hueco. Commit `978e6dd`.
+
+`SUPER+N` ahora abre `NotificationCenter` (decisión de Jerimy — sin trigger en la barra hasta que se diseñen los popouts). Commit `fd464ed`.
+
+### Cómo verificar
+
+1. `nix-rebuild-fast`.
+2. Confirmar que ahora SÍ se puede hacer clic y seleccionar texto dentro de una ventana normal (foot, firefox) sin estar en fullscreen.
+3. Confirmar que los íconos/clicks de la barra lateral y los popouts existentes (red, bluetooth, power) siguen funcionando igual que antes.
+4. `SUPER+N` abre/cierra el centro de notificaciones.
+
+### Rollback
+
+`sudo nixos-rebuild switch --rollback`, o `git revert fd464ed 978e6dd`.
+
+## 17. Estado de ratificación
+
+Fases 0.5, 2, 3 (+ fix de color) y 4 (+ fix de input + atajo de notificaciones) completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de confirmación del fix de input antes de la Fase 5** (pestaña central de ventana activa).
