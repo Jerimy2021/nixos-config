@@ -283,8 +283,61 @@ Jerimy aprobó la curva en su pantalla y pidió 2 ajustes antes de pasar a Fase 
 
 ---
 
-## 12. Estado de ratificación
+## 12. Fase 2 — ShellConfig.qml (completa, verificada con `build`)
 
-Checkpoint de planificación — spike de la Fase 0.5 aprobado por Jerimy (§11.1), `ConcaveCorner.qml` ya vive en `modules/quickshell/components/` (primer archivo real de este hito en el árbol). Arrancando Fase 2 (`ShellConfig.qml`). Este documento se actualizará (no se reescribirá) a medida que cada fase se complete y se verifique, siguiendo el mismo patrón de addendums que `NIXOS_ARCHITECTURE_HITO_004.md`.
+`modules/quickshell/config/ShellConfig.qml` (singleton, propiedades planas con defaults — ver cabecera del archivo para por qué no son `QtObject` anidados) + `shellConfig` en `home.nix`, generado a `config/shell-config.json` vía una derivación nueva `quickshellModule` que fusiona el árbol estático de `modules/quickshell/` con el JSON. Necesaria porque `xdg.configFile` no admite symlinkear el directorio completo Y manejar un archivo suelto adentro al mismo tiempo (mismo patrón que `applicationsMenu`, ya existente en el archivo). Sin impacto visual en esta fase — nada consume `ShellConfig` todavía (lo hace `Frame`/`FrameExclusions` recién en la Fase 3).
 
-**FIN DEL CHECKPOINT — Hito 006, Fase 0.5 completa, a la espera de luz verde para Fase 2**
+Verificado con `nixos-rebuild build --flake .#laptop` (confirmado de verdad: `Done. La nueva configuración es .../nixos-system-laptop-...`, y `./result` apuntando a ese store path nuevo, no al symlink viejo — la primera corrida se había reportado como "pasó" por error, el exit code real era el de `tail`, no el de `nixos-rebuild`, en una tubería sin `pipefail`; corregido revisando el log completo antes de confirmar). Commit `83bf5a3`.
+
+---
+
+## 13. Fase 3 — Marco (frame) + exclusiones Hyprland, retira la barra horizontal (completa, en espera del `switch` real)
+
+### 13.1 Qué se construyó
+
+- **`modules/quickshell/modules/frame/Frame.qml`**: una `PanelWindow` fullscreen por pantalla (vía `Variants` sobre `Quickshell.screens`, mismo patrón que `Bar.qml`), compuesta de 4 franjas rectas (arriba/abajo/derecha = `ShellConfig.borderThickness`, izquierda = `ShellConfig.barWidth`) + 4 mosaicos `ConcaveCorner` (reusados de la Fase 0.5 sin modificar) en las 4 esquinas del hueco rectangular que esas franjas dejan sin pintar — ver el archivo para la derivación geométrica completa de posición/orientación de cada mosaico. Color: `Theme.tintSurface(Theme.surface, Theme.activeAccent, 0.6)`, el mismo que ya usa `Bar.qml` hoy, así que el marco sigue el acento por workspace igual que el resto del shell.
+- **`modules/quickshell/modules/frame/FrameExclusions.qml`**: 4 `PanelWindow` invisibles (1×1, sin pintar nada) por pantalla, cada una anclada a un solo borde con su propio `exclusiveZone` (izquierda=`barWidth`, resto=`thickness`) — evita la ambigüedad de un único `PanelWindow` anclado a los 4 bordes a la vez con un solo valor de `exclusiveZone`.
+- **`shell.qml`**: se retira `Bar {}` de la instanciación, se agregan `FrameExclusions {}` y `Frame {}`. Los archivos de `modules/bar/` (`Workspaces.qml`, `SystemCapsules.qml`, `AppLaunchers.qml`, `Capsule.qml`) **no se borran** — quedan como código muerto de referencia hasta que su lógica se migre a `modules/bar/entries/` en la Fase 4.
+
+### 13.2 Dos bugs reales encontrados en vivo (no en revisión de código)
+
+Metodología: `qs -p modules/quickshell` contra la sesión Hyprland real (mismo patrón que todo Hito 004/005), geometría confirmada con `hyprctl clients -j`/`hyprctl layers`, verificación visual con capturas `grim` + recortes `magick` a 300-500%, instancia de prueba siempre matada por PID exacto al final (nunca por nombre — lección de Hito 004 §14.2) para no arriesgar la sesión real.
+
+1. **`WlrLayer.Background` dejaba el marco completamente invisible.** Hipótesis inicial (documentada en un comentario del propio archivo antes de probar): el marco debía ir en la capa `Background` para quedar "detrás" de las ventanas normales. En la práctica, el wallpaper real (`awww`, namespace `awww-daemon`, también en `Background`) quedó por ENCIMA del marco en el stacking de Hyprland entre dos clientes de la misma capa (orden no definido por el protocolo wlr-layer-shell) — confirmado con una captura real donde el marco era invisible, tapado por el wallpaper cream/claro de fondo. Fix: quitar el `WlrLayershell.layer` explícito y dejar la capa por defecto (`Top`), igual que **todas** las demás superficies de este shell (`Bar`/`Dashboard`/notificaciones, ninguna fija `layer`) — no hacía falta estar detrás de las ventanas normales en absoluto, alcanza con que las franjas del marco nunca se superpongan con el hueco donde Hyprland tilea.
+2. **Sin `WlrLayershell.exclusionMode: ExclusionMode.Ignore`, Hyprland encogía la propia ventana del marco.** Confirmado con `hyprctl layers`: la ventana de `Frame.qml` aparecía con geometría `48,48 1308×710` en vez de `0,0 1366×768` — Hyprland la estaba tratando como un "consumidor" de espacio tileable más, agachándose para no superponerse con las `exclusiveZone` de `FrameExclusions` (¡las suyas propias!) y de la barra vieja. El marco es pura decoración visual, nunca debería competir por espacio — `ExclusionMode.Ignore` (encontrado en los `.qmltypes` de quickshell 0.3.0, `Quickshell._Window`, valores `Normal`/`Ignore`/`Auto`) fuerza que ocupe su geometría solicitada completa sin importar otras reservas. Nota técnica: la propiedad bare `exclusionMode` (sin prefijo) existe en `PanelWindow` pero no tuvo efecto — hace falta el prefijo `WlrLayershell.exclusionMode` (la propiedad adjunta específica de Wayland), igual que ya pasaba con `keyboardFocus` en el resto del shell.
+3. **Bug adicional, no de QML sino de la derivación Nix** (ver §12): `quickshellModule` fallaba en `nixos-rebuild build` con `Permission denied` al copiar `shell-config.json` — `cp -r` desde un store path de solo lectura preserva el modo de archivo/directorio de la fuente, dejando `$out` sin permiso de escritura. Fix: `chmod -R u+w $out` entre el `cp -r` y el `cp` del JSON.
+
+### 13.3 Verificación
+
+- **`nixos-rebuild build --flake .#laptop`**: limpio tras el fix de permisos (`Done`, nueva generación `3cji2qjk...`), confirmado con el log completo (no solo el exit code) y `./result` apuntando al store path nuevo.
+- **Geometría de exclusión confirmada en vivo**: con la barra vieja (producción, `pid 2390`, `exclusiveZone` 38 arriba) y mi instancia de prueba corriendo a la vez, una ventana real (`foot`) pasó de `[15,53] 1336×700` a `[63,63] 1278×680` — desplazamiento de `+48` en x (mi reserva izquierda) y `+10` en y (mi reserva superior, sumada a los 38 ya reservados por la barra vieja), encogimiento de `58`×`20` (48+10 / 10+10). Matemática exacta, no aproximada.
+- **Marco visualmente limpio**: capturas `grim` confirman franja opaca de ancho visiblemente mayor a la izquierda (48px) que arriba/derecha/abajo (10px), sin fuga de wallpaper, con las 4 esquinas del hueco redondeadas sin artefactos (mismo `ConcaveCorner` ya verificado en la Fase 0.5, reusado sin cambios).
+- **Sesión real intacta**: instancia de prueba matada por PID exacto (`1339997`) al terminar — geometría de las ventanas reales (`foot`, `firefox`) confirmada de vuelta a sus valores originales tras el kill.
+- **No verificado todavía (requiere tu `switch` real):** cómo se ve el marco cuando es la ÚNICA superficie de shell activa (sin la barra vieja superpuesta, que solo desaparece cuando vos corras `nix-rebuild-fast` y Hyprland relance `qs` desde el store) — ver más abajo qué revisar.
+
+### 13.4 Qué correr vos y qué revisar en pantalla
+
+1. **Comando:** `nix-rebuild-fast` (el alias que ya usás siempre, `sudo nixos-rebuild switch --flake ~/system/nixos/#laptop`) — pide tu contraseña real, no lo corrí yo.
+2. **Qué vas a ver, esperado y correcto para esta fase (no es un bug):**
+   - Un marco de color oscuro (tono lavanda/acento, el mismo que ya tenía la barra vieja) rodeando toda la pantalla, más grueso a la izquierda (~48px) que arriba/derecha/abajo (~10px), con las 4 esquinas del hueco central redondeadas.
+   - **Sin ninguna barra visible** — ni la horizontal vieja (se retiró), ni la nueva lateral (llega en la Fase 4). Esto es intencional y esperado en este punto exacto del hito, no un error — el checkpoint ya lo anticipaba (§6, nota de riesgo de la Fase 3). Todavía podés cambiar de workspace con `SUPER+1..9`, abrir apps con tus binds de siempre, etc. — nada de eso depende de la barra visual.
+   - Las ventanas (terminal, Firefox, lo que tengas abierto) deberían verse con un margen de ~48px a la izquierda y ~10px en los otros 3 lados respecto al borde de pantalla, sin invadir el marco.
+3. **Qué revisar específicamente:**
+   - ¿El marco se ve opaco y limpio, sin que el wallpaper se filtre por ningún lado del borde?
+   - ¿Las esquinas redondeadas se ven suaves, sin pixelado ni huecos?
+   - ¿Las ventanas reales respetan el margen (no quedan pegadas al borde de pantalla, no quedan debajo del marco)?
+   - ¿Cambiar de workspace (`SUPER+1..9`) sigue andando bien, con el wallpaper/acento cambiando como siempre?
+
+### 13.5 Cómo volver atrás si algo se ve mal
+
+- **Sin tocar nada del store todavía (más simple):** si `switch` recién corrió y algo se ve mal, `sudo nixos-rebuild switch --rollback` vuelve a la generación anterior (la que tenías antes de este `switch`, con la barra horizontal vieja intacta) — no requiere tocar el repo ni git para nada, es instantáneo.
+- **Si preferís revertir el cambio en el repo** (por ejemplo si querés seguir iterando desde acá pero sin estos commits): `git revert 76e2aa3` (Fase 3) y, si hiciera falta, también `git revert 83bf5a3` (Fase 2) — ambos son commits autocontenidos, revertibles independientemente. Tras el revert, un `nix-rebuild-fast` nuevo vuelve a dejarte con la barra horizontal de Hito 004 funcionando.
+- **Ambas vías son seguras de combinar**: podés hacer el rollback de generación ahora mismo para seguir trabajando sin presión, y decidir con calma después si el revert de commits hace falta o si el fix es chico y seguimos adelante.
+
+---
+
+## 14. Estado de ratificación
+
+Fases 0.5 (spike, aprobado), 2 (`ShellConfig.qml`) y 3 (marco + exclusiones) completas y verificadas con `nixos-rebuild build` + verificación en vivo vía `qs -p`. **Pendiente de tu `switch` real y tu revisión en pantalla (§13.4) antes de arrancar la Fase 4** (barra lateral por entries). Este documento se actualiza (no se reescribe) a medida que cada fase se completa, mismo patrón de addendums que `NIXOS_ARCHITECTURE_HITO_004.md`.
+
+**FIN DEL CHECKPOINT — Hito 006, Fase 3 completa, a la espera de tu switch + ok para Fase 4**
