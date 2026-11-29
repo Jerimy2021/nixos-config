@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Barra con cloud y chats</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&amp;display=block">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
+.fill{font-variation-settings:'FILL' 1}
+.tr{transition:all 420ms cubic-bezier(.38,1.21,.22,1)}
+.tc{transition:background-color 500ms ease,color 500ms ease}
+.fade{transition:opacity 650ms ease}
+.bb:hover{background:rgba(128,128,128,.18)}
+.row:hover{background:rgba(128,128,128,.12)}
+</style>
+</helmet>
+<div class="tc" style="width: 1366px; height: 768px; position: relative; overflow: hidden; font-family: 'Rubik', sans-serif; background: {{t.bg}}; color: {{t.text}}">
+
+<div class="tr" style="position: absolute; left: {{W}}px; top: {{B}}px; right: {{B}}px; bottom: {{B}}px; border-radius: {{R}}px; overflow: hidden; background: #000">
+<img src="/_blob/440aa0d5fefac527d53d38d2919a3d79" alt="Wallpaper oscuro" class="fade" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{darkOp}}">
+<img src="/_blob/0259f663c49812f612e0463656540b94" alt="Wallpaper papel" class="fade" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{paperOp}}">
+<sc-if value="{{anyPop}}" hint-placeholder-val="{{ false }}">
+<button aria-label="Cerrar popout" onClick="{{closePop}}" style="position: absolute; inset: 0; cursor: default"></button>
+</sc-if>
+</div>
+
+<sc-if value="{{showActiveWindow}}" hint-placeholder-val="{{ true }}">
+<div class="tr tc" style="position: absolute; top: 0; left: {{tabX}}px; transform: translateX(-50%); height: {{tabH}}px; padding: {{B}}px 18px 0; box-sizing: border-box; display: flex; align-items: center; gap: 8px; border-radius: 0 0 {{PR}}px {{PR}}px; background: {{t.bg}}; font-size: 12px; white-space: nowrap">
+<div style="position: absolute; left: -{{PR}}px; top: {{B}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 0 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; right: -{{PR}}px; top: {{B}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<span class="ms tc" style="font-size: 16px; color: {{t.accent}}" aria-hidden="true">{{win.icon}}</span>
+<span style="font-weight: 500">{{win.app}}</span>
+</div>
+</sc-if>
+
+<nav aria-label="Barra" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{W}}px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0 12px; box-sizing: border-box">
+<span class="ms tc" style="font-size: 24px; color: {{t.accent}}" aria-hidden="true">ac_unit</span>
+
+<div class="tc" style="width: 28px; padding: 9px 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; gap: 7px; background: {{t.surf}}">
+<sc-for list="{{ws}}" as="w" hint-placeholder-count="5">
+<button aria-label="Workspace {{w.n}}" onClick="{{w.pick}}" class="tr" style="width: 8px; height: {{w.h}}px; border-radius: 999px; background: {{w.bg}}"></button>
+</sc-for>
+</div>
+<div style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0"><div style="display: flex; flex-direction: column; align-items: center; gap: 7px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 500; line-height: 1.1; text-align: center">{{hh}}<br>{{mm}}</span>
+<span class="tc" style="width: 14px; height: 2px; border-radius: 2px; background: {{t.accent}}"></span>
+<span class="tc" style="font-size: 11px; line-height: 1.25; text-align: center; color: {{t.sub}}">{{dow}}<br>{{dd}}</span>
+</div></div>
+<sc-if value="{{showTray}}" hint-placeholder-val="{{ true }}">
+<div class="tc" style="width: 32px; padding: 4px 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: {{t.surf}}">
+<button aria-label="Discord" onClick="{{openDc}}" class="bb tc" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; position: relative; background: {{dcBtn}}"><span class="ms fill" style="font-size: 17px; color: {{t.dc}}">forum</span><span style="position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 999px; background: {{t.danger}}"></span></button>
+<button aria-label="Google Chat" onClick="{{openGc}}" class="bb tc" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; position: relative; background: {{gcBtn}}"><span class="ms fill" style="font-size: 17px; color: {{t.gch}}">chat</span><span style="position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 999px; background: {{t.gch}}"></span></button>
+<button aria-label="Spotify" onClick="{{openSp}}" class="bb tc" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{spBtn}}"><span class="ms fill" style="font-size: 17px; color: {{t.spo}}">{{spIcon}}</span></button>
+</div>
+</sc-if>
+<div class="tc" style="width: 32px; padding: 4px 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: {{t.surf}}">
+<button aria-label="Red" onClick="{{openNet}}" class="bb tc" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{netBtn}}"><span class="ms" style="font-size: 17px">wifi</span></button>
+<button aria-label="Bluetooth" onClick="{{openBt}}" class="bb tc" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{btBtn}}"><span class="ms" style="font-size: 17px">bluetooth</span></button>
+<button aria-label="Batería" onClick="{{openBat}}" class="bb tc" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{batBtn}}"><span class="ms fill" style="font-size: 17px; transform: rotate(90deg)">battery_full</span></button>
+</div>
+
+<button aria-label="Sesión" class="bb" style="width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: {{t.danger}}"><span class="ms" style="font-size: 19px">power_settings_new</span></button>
+</nav>
+
+<section aria-label="Popout de Discord" class="tr tc" style="position: absolute; left: {{W}}px; bottom: 132px; width: 270px; padding: 16px; box-sizing: border-box; border-radius: 0 {{PR}}px {{PR}}px 0; background: {{t.bg}}; transform-origin: left center; opacity: {{dc.op}}; transform: {{dc.tf}}; pointer-events: {{dc.pe}}">
+<div style="position: absolute; left: 0; top: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 0, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; left: 0; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px">
+<span class="ms fill" style="font-size: 20px; color: {{t.dc}}">forum</span>
+<span style="flex: 1; font-size: 15px; font-weight: 500">Discord</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 11px; padding: 4px 8px; border-radius: 999px; background: rgba(35,165,90,.18); color: #3ccf7a"><span style="width: 7px; height: 7px; border-radius: 999px; background: #3ccf7a"></span>En línea</span>
+</div>
+<div class="row" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px"><span style="width: 30px; height: 30px; border-radius: 999px; background: #5865f2; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px">U</span><div style="flex: 1"><div style="font-size: 13px; font-weight: 500">[Servidor] · #general</div><div class="tc" style="font-size: 11px; color: {{t.sub}}">2 menciones</div></div><span style="font-size: 11px; padding: 2px 7px; border-radius: 999px; background: {{t.danger}}; color: {{t.onDanger}}">2</span></div>
+<div class="row" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px"><span class="tc" style="width: 30px; height: 30px; border-radius: 999px; background: {{t.surf}}; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 16px">person</span></span><div style="flex: 1"><div style="font-size: 13px; font-weight: 500">Mensaje directo</div><div class="tc" style="font-size: 11px; color: {{t.sub}}">1 sin leer</div></div><span style="font-size: 11px; padding: 2px 7px; border-radius: 999px; background: {{t.danger}}; color: {{t.onDanger}}">1</span></div>
+<div style="display: flex; gap: 6px; margin-top: 12px">
+<button aria-label="Silenciar micrófono" onClick="{{toggleMic}}" class="tr" style="width: 40px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{micBg}}; color: {{micFg}}"><span class="ms" style="font-size: 18px">{{micIcon}}</span></button>
+<button aria-label="Ensordecer" onClick="{{toggleDeaf}}" class="tr" style="width: 40px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{deafBg}}; color: {{deafFg}}"><span class="ms" style="font-size: 18px">{{deafIcon}}</span></button>
+<button class="bb tc" style="flex: 1; height: 36px; border-radius: 999px; font-size: 12px; background: {{t.surf}}">Abrir Discord</button>
+</div>
+</section>
+
+<section aria-label="Popout de música" class="tr tc" style="position: absolute; left: {{W}}px; bottom: 88px; width: 290px; padding: 16px; box-sizing: border-box; border-radius: 0 {{PR}}px {{PR}}px 0; background: {{t.bg}}; transform-origin: left center; opacity: {{sp.op}}; transform: {{sp.tf}}; pointer-events: {{sp.pe}}">
+<div style="position: absolute; left: 0; top: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 0, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; left: 0; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="display: flex; gap: 12px; align-items: center">
+<div class="tc" style="width: 58px; height: 58px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{t.accSoft}}"><span class="ms fill tc" style="font-size: 28px; color: {{t.accent}}">album</span></div>
+<div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 500">[Título de la canción]</div><div class="tc" style="font-size: 12px; color: {{t.sub}}">[Artista] · [Álbum]</div><div style="font-size: 11px; margin-top: 4px; color: {{t.spo}}">Spotify</div></div>
+</div>
+<div class="tc" style="height: 4px; border-radius: 999px; margin-top: 14px; background: {{t.surf}}"><div class="tc" style="width: 38%; height: 100%; border-radius: 999px; background: {{t.accent}}"></div></div>
+<div class="tc" style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 5px; color: {{t.sub}}"><span>1:24</span><span>3:52</span></div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px">
+<button aria-label="Aleatorio" class="bb" style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 18px">shuffle</span></button>
+<button aria-label="Anterior" class="bb" style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><span class="ms fill" style="font-size: 22px">skip_previous</span></button>
+<button aria-label="{{playLabel}}" onClick="{{togglePlay}}" class="tr" style="width: 48px; height: 48px; border-radius: {{playRadius}}px; display: flex; align-items: center; justify-content: center; background: {{t.accent}}; color: {{t.onAcc}}"><span class="ms fill" style="font-size: 26px">{{playIcon}}</span></button>
+<button aria-label="Siguiente" class="bb" style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><span class="ms fill" style="font-size: 22px">skip_next</span></button>
+<button aria-label="Repetir" class="bb" style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 18px">repeat</span></button>
+</div>
+</section>
+
+<section aria-label="Popout de red" class="tr tc" style="position: absolute; left: {{W}}px; bottom: 112px; width: 280px; padding: 16px; box-sizing: border-box; border-radius: 0 {{PR}}px {{PR}}px 0; background: {{t.bg}}; transform-origin: left center; opacity: {{net.op}}; transform: {{net.tf}}; pointer-events: {{net.pe}}">
+<div style="position: absolute; left: 0; top: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 0, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; left: 0; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px">
+<span style="font-size: 15px; font-weight: 500">Wi-Fi</span>
+<span class="tc" style="width: 38px; height: 22px; border-radius: 999px; background: {{t.accent}}; display: flex; align-items: center; justify-content: flex-end; padding: 3px; box-sizing: border-box"><span class="tc" style="width: 16px; height: 16px; border-radius: 999px; background: {{t.onAcc}}"></span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div class="tc" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: {{t.accSoft}}">
+<span class="ms fill tc" style="font-size: 18px; color: {{t.accent}}">wifi</span>
+<div style="flex: 1"><div style="font-size: 13px; font-weight: 500">JHOEL-5G</div><div class="tc" style="font-size: 11px; color: {{t.sub}}">Conectado · 5 GHz</div></div>
+<span class="ms" style="font-size: 16px">lock</span>
+</div>
+<div class="row" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px"><span class="ms" style="font-size: 18px">network_wifi_3_bar</span><span style="flex: 1; font-size: 13px">JHOEL-2.4G</span><span class="ms" style="font-size: 16px">lock</span></div>
+<div class="row" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px"><span class="ms" style="font-size: 18px">network_wifi_2_bar</span><span style="flex: 1; font-size: 13px">UTEC-WiFi</span><span class="ms" style="font-size: 16px">lock</span></div>
+<div class="row" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px"><span class="ms" style="font-size: 18px">network_wifi_1_bar</span><span style="flex: 1; font-size: 13px">Titanius-Corp</span><span class="ms" style="font-size: 16px">lock</span></div>
+</div>
+<button class="bb tc" style="margin-top: 10px; width: 100%; padding: 9px; border-radius: 999px; font-size: 12px; background: {{t.surf}}">Ajustes de red</button>
+</section>
+
+<section aria-label="Popout de bluetooth" class="tr tc" style="position: absolute; left: {{W}}px; bottom: 92px; width: 260px; padding: 16px; box-sizing: border-box; border-radius: 0 {{PR}}px {{PR}}px 0; background: {{t.bg}}; transform-origin: left center; opacity: {{bt.op}}; transform: {{bt.tf}}; pointer-events: {{bt.pe}}">
+<div style="position: absolute; left: 0; top: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 0, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; left: 0; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px">
+<span style="font-size: 15px; font-weight: 500">Bluetooth</span>
+<span class="tc" style="width: 38px; height: 22px; border-radius: 999px; background: {{t.accent}}; display: flex; align-items: center; justify-content: flex-end; padding: 3px; box-sizing: border-box"><span class="tc" style="width: 16px; height: 16px; border-radius: 999px; background: {{t.onAcc}}"></span></span>
+</div>
+<div class="tc" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: {{t.accSoft}}">
+<span class="ms fill tc" style="font-size: 18px; color: {{t.accent}}">headphones</span>
+<div style="flex: 1"><div style="font-size: 13px; font-weight: 500">Redmi Buds 4</div><div class="tc" style="font-size: 11px; color: {{t.sub}}">Conectado · 80 %</div></div>
+</div>
+<div class="row" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; margin-top: 4px"><span class="ms" style="font-size: 18px">keyboard</span><span style="flex: 1; font-size: 13px">Logi K380</span><span class="tc" style="font-size: 11px; color: {{t.sub}}">Emparejado</span></div>
+<button class="bb tc" style="margin-top: 10px; width: 100%; padding: 9px; border-radius: 999px; font-size: 12px; background: {{t.surf}}">Buscar dispositivos</button>
+</section>
+
+<section aria-label="Popout de batería" class="tr tc" style="position: absolute; left: {{W}}px; bottom: 70px; width: 250px; padding: 16px; box-sizing: border-box; border-radius: 0 {{PR}}px {{PR}}px 0; background: {{t.bg}}; transform-origin: left center; opacity: {{bat.op}}; transform: {{bat.tf}}; pointer-events: {{bat.pe}}">
+<div style="position: absolute; left: 0; top: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 0, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; left: 0; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 28px; font-weight: 500">100 %</span>
+<span class="tc" style="font-size: 12px; color: {{t.sub}}">Cargado · enchufado</span>
+</div>
+<div class="tc" style="height: 6px; border-radius: 999px; margin: 10px 0 14px; background: {{t.accent}}"></div>
+<div class="tc" style="font-size: 11px; margin-bottom: 6px; color: {{t.sub}}">Perfil de energía</div>
+<div class="tc" style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: {{t.surf}}">
+<sc-for list="{{profiles}}" as="p" hint-placeholder-count="3">
+<button aria-label="{{p.label}}" onClick="{{p.pick}}" class="tr" style="flex: 1; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{p.bg}}; color: {{p.fg}}"><span class="ms" style="font-size: 18px">{{p.icon}}</span></button>
+</sc-for>
+</div>
+<div class="tc" style="font-size: 11px; margin-top: 8px; text-align: center; color: {{t.sub}}">{{profileName}}</div>
+</section>
+
+<section aria-label="Popout de Google Chat" class="tr tc" style="position: absolute; left: {{W}}px; bottom: 60px; width: 300px; padding: 16px; box-sizing: border-box; border-radius: 0 {{PR}}px {{PR}}px 0; background: {{t.bg}}; transform-origin: left center; opacity: {{gc.op}}; transform: {{gc.tf}}; pointer-events: {{gc.pe}}">
+<div style="position: absolute; left: 0; top: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 0, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; left: 0; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 100% 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<sc-if value="{{gcList}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px">
+<span class="ms fill" style="font-size: 20px; color: {{t.gch}}">chat</span>
+<span style="flex: 1; font-size: 15px; font-weight: 500">Google Chat</span>
+<span class="tc" style="font-size: 11px; color: {{t.sub}}">Cuenta de trabajo</span>
+</div>
+<sc-for list="{{convs}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.open}}" class="row" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; text-align: left">
+<span class="tc" style="width: 32px; height: 32px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{t.surf}}"><span class="ms" style="font-size: 17px">{{c.icon}}</span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13px; font-weight: 500">{{c.name}}</span><span class="tc" style="display: block; font-size: 11px; color: {{t.sub}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.last}}</span></span>
+<sc-if value="{{c.hasUnread}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; padding: 2px 7px; border-radius: 999px; background: {{t.gch}}; color: {{t.onGch}}">{{c.unread}}</span></sc-if>
+</button>
+</sc-for>
+</sc-if>
+<sc-if value="{{gcThread}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px">
+<button aria-label="Volver" onClick="{{gcBack}}" class="bb" style="width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 18px">arrow_back</span></button>
+<span style="flex: 1; font-size: 14px; font-weight: 500">{{conv.name}}</span>
+<span class="ms" style="font-size: 18px; color: {{t.gch}}">chat</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{conv.msgs}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; justify-content: {{m.justify}}"><span class="tc" style="max-width: 210px; padding: 7px 11px; border-radius: {{m.radius}}; font-size: 12px; line-height: 1.4; background: {{m.bg}}; color: {{m.fg}}">{{m.text}}</span></div>
+</sc-for>
+</div>
+<div class="tc" style="display: flex; align-items: center; gap: 6px; margin-top: 12px; padding: 4px 4px 4px 12px; border-radius: 999px; background: {{t.surf}}">
+<label for="gc-msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Mensaje</label>
+<input id="gc-msg" placeholder="Responder en {{conv.name}}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 12px; color: inherit">
+<button aria-label="Enviar" class="tc" style="width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: {{t.accent}}; color: {{t.onAcc}}"><span class="ms fill" style="font-size: 16px">send</span></button>
+</div>
+</sc-if>
+</section>
+
+<sc-if value="{{showCloud}}" hint-placeholder-val="{{ true }}">
+<div class="tc" style="position: absolute; top: 0; right: 0; height: {{tabH}}px; padding: {{B}}px {{cloudPadR}}px 0 12px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; border-radius: 0 0 0 {{PR}}px; background: {{t.bg}}">
+<div style="position: absolute; left: -{{PR}}px; top: {{B}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 0 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; right: {{B}}px; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 0 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<span class="ms tc" style="font-size: 16px; margin-right: 4px; color: {{t.sub}}" aria-hidden="true">cloud</span>
+<sc-for list="{{clouds}}" as="c" hint-placeholder-count="3">
+<button aria-label="{{c.name}}: {{c.statusText}}" onClick="{{c.openPop}}" class="bb" style="height: 24px; padding: 0 9px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500"><span style="width: 7px; height: 7px; border-radius: 999px; background: {{c.dot}}"></span>{{c.short}}</button>
+</sc-for>
+</div>
+
+<section aria-label="Popout de cuentas cloud" class="tr tc" style="position: absolute; top: 0; right: 0; width: 400px; padding: {{cloudPadT}}px {{cloudPadR}}px 16px 16px; box-sizing: border-box; border-radius: 0 0 0 {{PR}}px; background: {{t.bg}}; transform-origin: top right; opacity: {{cl.op}}; transform: {{cl.tfTop}}; pointer-events: {{cl.pe}}">
+<div style="position: absolute; left: -{{PR}}px; top: {{B}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 0 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="position: absolute; right: {{B}}px; bottom: -{{PR}}px; width: {{PR}}px; height: {{PR}}px; background: radial-gradient(circle at 0 100%, transparent {{PR}}px, {{t.bg}} {{PRb}}px)"></div>
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px">
+<span class="ms tc" style="font-size: 20px; color: {{t.accent}}">cloud</span>
+<span style="flex: 1; font-size: 15px; font-weight: 500">Cuentas cloud</span>
+<button aria-label="Cerrar" onClick="{{closePop}}" class="bb" style="width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center"><span class="ms" style="font-size: 18px">close</span></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{clouds}}" as="c" hint-placeholder-count="3">
+<div class="tc" style="padding: 12px; border-radius: 16px; background: {{c.cardBg}}">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; background: {{c.brandBg}}; color: {{c.brand}}">{{c.short}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13px; font-weight: 500">{{c.name}}</span><span class="tc" style="display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: {{t.sub}}">{{c.account}}</span></span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 11px; padding: 4px 8px; border-radius: 999px; background: {{c.pillBg}}; color: {{c.pillFg}}"><span style="width: 7px; height: 7px; border-radius: 999px; background: {{c.dot}}"></span>{{c.statusText}}</span>
+</div>
+<div style="display: flex; gap: 6px; margin-top: 10px">
+<button onClick="{{c.toggleList}}" class="bb tc" style="flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center; gap: 6px; font-size: 12px; text-align: left; border: 1px solid {{t.line}}"><span class="tc" style="font-size: 11px; color: {{t.sub}}">{{c.kind}}</span><span style="flex: 1; font-family: 'JetBrains Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.current}}</span><span class="ms" style="font-size: 16px">{{c.chev}}</span></button>
+<sc-if value="{{c.expired}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{c.renew}}" class="tr" style="height: 32px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 5px; font-size: 12px; background: {{t.danger}}; color: {{t.onDanger}}"><span class="ms" style="font-size: 16px">refresh</span>Renovar</button>
+</sc-if>
+<button aria-label="Abrir terminal en {{c.name}}" class="tc" style="height: 32px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 5px; font-size: 12px; background: {{t.accent}}; color: {{t.onAcc}}"><span class="ms" style="font-size: 16px">terminal</span>Terminal</button>
+</div>
+<sc-if value="{{c.listOpen}}" hint-placeholder-val="{{ false }}">
+<div class="tc" style="margin-top: 6px; padding: 4px; border-radius: 10px; background: {{t.bg}}">
+<sc-for list="{{c.profiles}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pick}}" class="row" style="width: 100%; height: 30px; padding: 0 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: left"><span class="ms" style="font-size: 16px; color: {{p.mark}}">{{p.icon}}</span>{{p.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div class="tc" style="font-size: 11px; margin-top: 10px; text-align: center; color: {{t.sub}}">Revisa las sesiones cada 5 min · sin abrir navegador</div>
+</section>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"thickness":{"editor":"range","default":10,"min":0,"max":24,"step":1,"unit":"px","section":"Marco"},"rounding":{"editor":"range","default":25,"min":0,"max":40,"step":1,"unit":"px","section":"Marco"},"barWidth":{"editor":"range","default":48,"min":40,"max":64,"step":1,"unit":"px","section":"Barra"},"showActiveWindow":{"editor":"boolean","default":true,"section":"Módulos"},"showTray":{"editor":"boolean","default":true,"section":"Módulos"},"showCloud":{"editor":"boolean","default":true,"section":"Módulos"},"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ws: 0, pop: null, profile: 1, playing: true, mic: false, deaf: false, gcConv: null, cloudList: null, cloudProf: [0, 0], awsRenewed: false, now: new Date() }; }
+  componentDidMount() { this.timer = setInterval(() => this.setState({ now: new Date() }), 15000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const themes = [
+      { dc: '#8c9eff', gch: '#4cc38a', spo: '#1ed760', danger: '#ff6b8b', onDanger: '#3b0614', onGch: '#062b12', bg: '#0c1113', surf: '#172124', text: '#dce8e4', sub: '#93a8a1', accent: '#3ee8b0', onAcc: '#03281c', wall: 'dark' },
+      { dc: '#5b54a0', gch: '#2c6e57', spo: '#5a7d2a', danger: '#b3364f', onDanger: '#ffffff', onGch: '#ffffff', bg: '#f4ece1', surf: '#e6dacb', text: '#3b2a25', sub: '#7a625a', accent: '#8e3a3a', onAcc: '#ffffff', wall: 'paper' },
+      { dc: '#8c9eff', gch: '#4cc38a', spo: '#1ed760', danger: '#ff6b8b', onDanger: '#3b0614', onGch: '#062b12', bg: '#110f17', surf: '#1d1a27', text: '#e6def5', sub: '#a39bb6', accent: '#cba6f7', onAcc: '#2a1546', wall: 'dark' },
+      { dc: '#8c9eff', gch: '#4cc38a', spo: '#1ed760', danger: '#ff6b8b', onDanger: '#3b0614', onGch: '#062b12', bg: '#0d1018', surf: '#181d2a', text: '#dde5f5', sub: '#97a2b8', accent: '#89b4fa', onAcc: '#0c2448', wall: 'dark' },
+      { dc: '#8c9eff', gch: '#4cc38a', spo: '#1ed760', danger: '#ff6b8b', onDanger: '#3b0614', onGch: '#062b12', bg: '#150e13', surf: '#241820', text: '#f3e1ec', sub: '#b49aa9', accent: '#f5c2e7', onAcc: '#4a1a3c', wall: 'dark' }
+    ];
+    const s = this.state;
+    const t = Object.assign({}, themes[s.ws]);
+    t.accSoft = t.accent + '2e';
+    t.line = t.sub + '55';
+    const occupied = [true, true, true, false, false];
+    const wins = [
+      { icon: 'terminal', app: 'foot', title: '~/system/nixos' },
+      { icon: 'code', app: 'nvim', title: 'home.nix' },
+      { icon: 'public', app: 'Firefox', title: 'caelestia-dots/shell' },
+      { icon: 'desktop_windows', app: 'Escritorio', title: '' },
+      { icon: 'desktop_windows', app: 'Escritorio', title: '' }
+    ];
+    const win = Object.assign({ hasTitle: wins[s.ws].title !== '' }, wins[s.ws]);
+    const ws = occupied.map((occ, i) => ({
+      n: i + 1,
+      h: i === s.ws ? 26 : 8,
+      bg: i === s.ws ? t.accent : (occ ? t.sub : t.sub + '55'),
+      pick: () => this.setState({ ws: i })
+    }));
+    const pop = (k) => s.pop === k
+      ? { op: 1, tf: 'none', pe: 'auto' }
+      : { op: 0, tf: 'translateX(-18px) scale(.94)', pe: 'none' };
+    const toggle = (k) => () => this.setState({ pop: s.pop === k ? null : k });
+    const btn = (k) => s.pop === k ? t.accSoft : 'transparent';
+    const profs = [
+      { icon: 'eco', label: 'Ahorro', name: 'Ahorro de energía' },
+      { icon: 'balance', label: 'Equilibrado', name: 'Equilibrado' },
+      { icon: 'bolt', label: 'Rendimiento', name: 'Rendimiento' }
+    ];
+    const W = this.props.barWidth ?? 48;
+    const B = this.props.thickness ?? 10;
+    const R = this.props.rounding ?? 25;
+    const PR = Math.max(4, Math.min(R, 22));
+    const pad = (n) => String(n).padStart(2, '0');
+    const days = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+    const convData = [
+      { icon: 'groups', name: '[Espacio del equipo]', last: '[Compañero]: ¿Subiste el deploy a staging?', unread: 3,
+        msgs: [['them', '¿Subiste el deploy a staging?'], ['me', 'Sí, ya está en Cloud Run'], ['them', 'Perfecto, reviso los logs']] },
+      { icon: 'person', name: '[Compañero]', last: 'Te comparto el doc de arquitectura', unread: 1,
+        msgs: [['them', 'Te comparto el doc de arquitectura'], ['me', 'Gracias, lo reviso hoy']] },
+      { icon: 'groups', name: '[Proyecto] · infra', last: 'Tú: listo, ya corrió el pipeline', unread: 0,
+        msgs: [['me', 'Listo, ya corrió el pipeline']] }
+    ];
+    const convs = convData.map((c, i) => ({ icon: c.icon, name: c.name, last: c.last, unread: c.unread, hasUnread: c.unread > 0, open: () => this.setState({ gcConv: i }) }));
+    const cc = convData[s.gcConv ?? 0];
+    const conv = { name: cc.name, msgs: cc.msgs.map((m) => m[0] === 'me'
+      ? { text: m[1], justify: 'flex-end', bg: t.accent, fg: t.onAcc, radius: '14px 14px 4px 14px' }
+      : { text: m[1], justify: 'flex-start', bg: t.surf, fg: t.text, radius: '14px 14px 14px 4px' }) };
+    const paper = t.wall === 'paper';
+    const okFg = paper ? '#1d7a45' : '#3ccf7a', expFg = paper ? '#b0204a' : '#ff6b8b';
+    const cloudData = [
+      { short: 'GCP', name: 'Google Cloud', kind: 'proyecto', brand: '#4285f4', account: '[cuenta]@[dominio]', profiles: ['[proyecto-dev]', '[proyecto-staging]', '[proyecto-prod]'], ok: true },
+      { short: 'AWS', name: 'AWS', kind: 'perfil', brand: '#ff9900', account: 'SSO · [id-cuenta]', profiles: ['[perfil-dev]', '[perfil-prod]'], ok: s.awsRenewed }
+    ];
+    const clouds = cloudData.map((c, i) => ({
+      short: c.short, name: c.name, kind: c.kind, account: c.account,
+      brand: c.brand, brandBg: c.brand + '26', cardBg: t.surf,
+      expired: !c.ok,
+      dot: c.ok ? okFg : t.danger,
+      pillBg: c.ok ? 'rgba(60,207,122,.16)' : 'rgba(255,107,139,.18)',
+      pillFg: c.ok ? okFg : expFg,
+      statusText: c.ok ? 'Activa · 47 min' : 'Expirada',
+      current: c.profiles[s.cloudProf[i]],
+      listOpen: s.cloudList === i,
+      chev: s.cloudList === i ? 'expand_less' : 'unfold_more',
+      toggleList: () => this.setState({ cloudList: s.cloudList === i ? null : i }),
+      renew: () => this.setState({ awsRenewed: true }),
+      openPop: () => this.setState({ pop: s.pop === 'cloud' ? null : 'cloud' }),
+      profiles: c.profiles.map((label, j) => ({
+        label, icon: j === s.cloudProf[i] ? 'radio_button_checked' : 'radio_button_unchecked',
+        mark: j === s.cloudProf[i] ? t.accent : t.sub,
+        pick: () => { const np = s.cloudProf.slice(); np[i] = j; this.setState({ cloudProf: np, cloudList: null }); }
+      }))
+    }));
+    const clp = s.pop === 'cloud'
+      ? { op: 1, tfTop: 'none', pe: 'auto' }
+      : { op: 0, tfTop: 'translateY(-14px) scale(.96)', pe: 'none' };
+    return {
+      convs, conv, gcList: s.gcConv === null, gcThread: s.gcConv !== null,
+      gcBack: () => this.setState({ gcConv: null }),
+      gc: pop('gc'), gcBtn: btn('gc'), openGc: () => this.setState({ pop: s.pop === 'gc' ? null : 'gc', gcConv: null }),
+      clouds, cl: clp, showCloud: this.props.showCloud ?? true,
+      cloudPadR: B + 14, cloudPadT: B + 12,
+      t, ws, win, W, B, R, PR, PRb: PR + 0.6,
+      tabX: W + (1366 - W - B) / 2,
+      tabH: B + 30,
+      showActiveWindow: this.props.showActiveWindow ?? true,
+      showTray: this.props.showTray ?? true,
+      darkOp: t.wall === 'dark' ? 1 : 0,
+      paperOp: t.wall === 'paper' ? 1 : 0,
+      hh: pad(s.now.getHours()), mm: pad(s.now.getMinutes()),
+      dow: days[s.now.getDay()], dd: pad(s.now.getDate()),
+      net: pop('net'), bt: pop('bt'), bat: pop('bat'), dc: pop('dc'), sp: pop('sp'),
+      netBtn: btn('net'), btBtn: btn('bt'), batBtn: btn('bat'), dcBtn: btn('dc'), spBtn: btn('sp'),
+      openNet: toggle('net'), openBt: toggle('bt'), openBat: toggle('bat'), openDc: toggle('dc'), openSp: toggle('sp'),
+      anyPop: s.pop !== null,
+      closePop: () => this.setState({ pop: null }),
+      spIcon: s.playing ? 'graphic_eq' : 'music_note',
+      playIcon: s.playing ? 'pause' : 'play_arrow',
+      playLabel: s.playing ? 'Pausar' : 'Reproducir',
+      playRadius: s.playing ? 16 : 24,
+      togglePlay: () => this.setState({ playing: !s.playing }),
+      micIcon: s.mic ? 'mic_off' : 'mic',
+      micBg: s.mic ? t.danger : t.surf, micFg: s.mic ? t.onDanger : t.text,
+      toggleMic: () => this.setState({ mic: !s.mic }),
+      deafIcon: s.deaf ? 'headset_off' : 'headphones',
+      deafBg: s.deaf ? t.danger : t.surf, deafFg: s.deaf ? t.onDanger : t.text,
+      toggleDeaf: () => this.setState({ deaf: !s.deaf }),
+      profiles: profs.map((p, i) => ({
+        icon: p.icon, label: p.label,
+        bg: i === s.profile ? t.accent : 'transparent',
+        fg: i === s.profile ? t.onAcc : t.text,
+        pick: () => this.setState({ profile: i })
+      })),
+      profileName: profs[s.profile].name
+    };
+  }
+}
+</script>
+</body>
+</html>
