@@ -144,6 +144,8 @@
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
     font-awesome
+    rubik
+    material-symbols
   ];
   
   virtualisation.docker.enable = true;

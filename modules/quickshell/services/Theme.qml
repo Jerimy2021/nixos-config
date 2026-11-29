@@ -50,9 +50,14 @@ Singleton {
         return Qt.rgba(mixed.r, mixed.g, mixed.b, base.a);
     }
 
-    readonly property color danger: "#f38ba8"
+    readonly property color danger: "#ff6b8b"
+    readonly property color textOnDanger: "#3b0614"
     readonly property color warn: "#f9e2af"
     readonly property color ok: "#a6e3a1"
+
+    readonly property color discord: "#8c9eff"
+    readonly property color googleChat: "#4cc38a"
+    readonly property color spotify: "#1ed760"
 
     function coreAccentFor(id) {
         var n = coreAccents.length;
@@ -74,4 +79,7 @@ Singleton {
     readonly property int easeOutCubic: Easing.OutCubic
     readonly property int easeOutBack: Easing.OutBack
     readonly property int easeInOutQuad: Easing.InOutQuad
+
+    readonly property string fontUI: "Rubik"
+    readonly property string fontIcons: "Material Symbols Rounded"
 }
