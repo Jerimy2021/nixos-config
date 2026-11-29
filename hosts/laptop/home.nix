@@ -43,6 +43,11 @@ let
   quickshellModule = pkgs.runCommand "quickshell-module" { } ''
     mkdir -p $out
     cp -r ${../../modules/quickshell}/. $out/
+    # `cp -r` desde un store path de solo lectura preserva el modo de los
+    # archivos/directorios fuente — sin esto, $out queda sin permiso de
+    # escritura y el `cp` de abajo falla con "Permission denied" (fallo
+    # real encontrado corriendo `nixos-rebuild build`, no asumido).
+    chmod -R u+w $out
     mkdir -p $out/config
     cp ${pkgs.writeText "shell-config.json" (builtins.toJSON shellConfig)} $out/config/shell-config.json
   '';
