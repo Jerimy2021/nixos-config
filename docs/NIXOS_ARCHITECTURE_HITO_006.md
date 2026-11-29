@@ -1,8 +1,8 @@
 # NixOS + Hyprland — Mapa de Arquitectura del Sistema
 ## Jerimy's Laptop | Hito 006 — Shell estilo caelestia (marco + barra lateral + popouts + Cloud)
 
-**Fecha del checkpoint:** 2026-11-29
-**Estado:** **Checkpoint de planificación — cero QML/Lua tocado todavía.** Este documento es el plan por fases pedido antes de escribir código. Rama creada: `hito-06-shell-frame` (sin commits de implementación aún).
+**Fecha del checkpoint:** 2026-11-29 (actualizado el mismo día tras la revisión de Jerimy — ver §8, ya resuelto)
+**Estado:** **Checkpoint aprobado, arrancando por el spike de la Fase 0.5 (esquinas cóncavas).** Las 6 preguntas abiertas de la primera versión de este documento ya tienen respuesta (§8) — ningún otro punto del plan original cambió. Rama: `hito-06-shell-frame`. Sin commits de implementación "real" todavía — el spike (§8.6/Fase 0.5) es deliberadamente standalone, fuera de `modules/quickshell/`, y no se integra al árbol hasta que Jerimy lo apruebe viéndolo en su pantalla.
 **Precede a:** `NIXOS_ARCHITECTURE_HITO_004.md` (QuickShell: bar horizontal arriba, dashboard, notificaciones, menú de energía — con 11 addendums de pulido) y `NIXOS_ARCHITECTURE_HITO_005.md` (file manager `nixfm`, no tocado por este hito). `NIXOS_SHELL_VIDEO_ANALYSIS.md` documenta la primera ronda de investigación contra `caelestia-dots/shell`; este hito hace una segunda ronda, más profunda, sobre partes del mismo repo que esa primera ronda no cubrió (`modules/drawers/`, `modules/bar/` completo).
 **Uso:** Adjuntar junto a Hito 004 (toda la base de `Theme.qml`, `Hypr.qml`, `UiState.qml`, `WorkspaceSync.qml`, patrones de animación) al empezar cualquier fase de implementación de este hito.
 
@@ -190,7 +190,8 @@ Se clonó `caelestia-dots/shell` read-only en `/tmp/caelestia` (GPLv3, no instal
 
 ## 6. Fases (checklist, un commit o más por fase — igual disciplina que Hito 004/005)
 
-1. ~~Checkpoint del Hito 006~~ — **este documento.** Parar acá y esperar tu revisión.
+1. ~~Checkpoint del Hito 006~~ — **este documento.** Aprobado 2026-11-29, ver §8.
+1.5 (ejecutada como "Fase 0.5"). ~~Spike aislado de esquinas cóncavas~~ — standalone, fuera de `modules/quickshell/`, probado con `qs -p`, sin rebuild. Ver §11. **Gate: no se avanza a la Fase 2 sin aprobación explícita de Jerimy viéndolo en su pantalla.**
 2. `ShellConfig.qml` + generación desde `home.nix` (JSON) + tokens base. Sin impacto visual todavío (nada lo consume).
 3. Marco (`modules/frame/`) + exclusiones Hyprland (gaps asimétricos, `exclusiveZone` de la barra) + retirar `Bar.qml` horizontal actual. **Punto de mayor riesgo de regresión visual** — sin barra nueva todavía, la pantalla queda temporalmente sin shell visible salvo el marco; verificar en vivo con `qs -p <copia>` antes de cualquier commit que toque `autostart.lua`.
 4. Barra lateral por entries (Logo, Workspaces, Clock, Tray-vacío, StatusIcons, Power) — sin popouts funcionales todavía, solo layout+iconos+colores.
@@ -204,43 +205,46 @@ Se clonó `caelestia-dots/shell` read-only en `/tmp/caelestia` (GPLv3, no instal
 
 ## 7. Riesgos técnicos a validar temprano (antes de comprometerse al patrón en todo el shell)
 
-1. **Esquinas cóncavas sin plugin nativo** (§4) — spike de 1 sola esquina con `QtQuick.Shapes` antes de construir el resto.
+1. **Esquinas cóncavas sin plugin nativo** (§4) — spike aislado con `QtQuick.Shapes`, ejecutándose ahora como Fase 0.5 (§11), con gate explícito de aprobación antes de construir el resto.
 2. **Gaps asimétricos de Hyprland** (§3.1) — confirmar sintaxis real de `gaps_out` por lado en este fork Lua (0.55+) y si hay doble-conteo con el `exclusiveZone` de la barra, mismo tipo de gotcha que `margins.top` en Hito 004 §18.2.
 3. **Fuentes Rubik / Material Symbols Rounded** — confirmado vía `nix search`: `pkgs.rubik` (2.200, "Rubik Font - 5 weight Roman + Italic family") y `pkgs.material-symbols` (4.0.0-unstable) existen directo en nixpkgs, sin fetchurl ni `google-fonts` completo. Van a `fonts.packages` en `configuration.nix` junto a `nerd-fonts.jetbrains-mono`/`font-awesome` ya existentes.
 4. **`Quickshell.Services.Mpris`** — nunca importado en ningún archivo existente del repo; confirmar que el `quickshell` de nixpkgs instalado lo trae antes de comprometer `popouts/Media.qml` a esa API (mismo tipo de verificación que ya se hizo para `Quickshell.Networking`, que una nota vieja del repo decía erróneamente que no existía — Hito 004 §25.9).
 5. **Menú nativo de tray al click derecho** (Discord/GChat/Spotify) — requiere acceso a `StatusNotifierItem`/`org.kde.StatusNotifierItem` por QML; no hay precedente en el repo (hoy Discord/Spotify no están en el tray de sistema vía QuickShell, son launchers de ventana). A investigar en Fase 7 si `Quickshell.Services.SystemTray` (o equivalente) expone esto, o si hace falta mantener un `nm-applet`-style spawneo externo para el menú nativo específicamente.
-6. **Perfiles de energía** (popout de batería) — ningún servicio existente expone esto; candidato `powerprofilesctl` (`power-profiles-daemon`, no confirmado si está habilitado en `configuration.nix`) — a verificar en Fase 6.
+6. **Perfiles de energía — backend decidido (§8.5), falta verificar convivencia con `tlp`.** `power-profiles-daemon`+`powerprofilesctl` confirmado como la vía — pendiente de Fase 6: `grep` real de `tlp` en `configuration.nix`/`home.nix` antes de habilitar el servicio (ambos pelean por el mismo D-Bus name de gestión de energía).
 
 ---
 
-## 8. Preguntas abiertas para Jerimy (bloquean decisiones de diseño, no solo detalles de implementación)
+## 8. Decisiones de Jerimy sobre las preguntas abiertas (resuelto 2026-11-29)
 
-### 8.1 Destino de `Dashboard.qml` (perfil, quick toggles, calendario, volumen, performance gauges, workspaces overview — 5 pestañas con 9 addendums de pulido en Hito 004)
+### 8.1 Destino de `Dashboard.qml` — se mantiene, solo cambia el trigger
 
-El brief de Hito 006 no lo menciona en ningún lado — ni en la especificación visual, ni en las fases, ni en "qué se mantiene". Opciones:
-- (a) Se mantiene intacto, tal cual, y necesita un nuevo trigger (el reloj ya no vive en una píldora con hover-abre-dashboard; en el mockup el reloj no tiene ninguna interacción declarada).
-- (b) Se retira del todo (ver si algo de su contenido debería mudarse a un popout, ej. ¿`VolumeMixer` pasa a ser parte del popout de Media o de un entry de volumen nuevo que no está en el mockup?).
-- (c) Otra cosa — dímelo.
+**No se toca ni se borra en este hito.** Sigue abriendo con `SUPER+SHIFT+B` (keybind intacto). Lo único que cambia: pierde el disparador que vivía en la barra horizontal vieja (hover sobre `surface`/clic en la cápsula del reloj, `Bar.qml` líneas 67-82 y `SystemCapsules.qml` reloj) — ese trigger desaparece junto con la barra horizontal, sin reemplazo por ahora. Ningún archivo de `services/` que `Dashboard.qml` consuma se toca.
 
-### 8.2 Destino del popout de HDMI (`HdmiMenu.qml`) y de `WallpaperPickerPopup.qml`
+**Dato nuevo para el roadmap, no para este hito:** Hito 007 reemplaza `Dashboard.qml` por un diseño nuevo (agenda de Google Calendar + clima + 3 toggles) que sale de la pestaña superior central (`ActiveWindowTab`/`topTabs`) en vez de la barra. Implicancia para Hito 006: no vale la pena invertir en un trigger nuevo "bonito" para el Dashboard actual si va a reemplazarse pronto — alcanza con dejarlo huérfano de trigger visual y confiar en el keybind.
 
-Tampoco mencionados. `HdmiMenu` probablemente se reubica sin cambios de fondo (la cápsula HDMI condicional puede vivir dentro de `StatusIcons.qml` cuando `Hdmi.connected`, igual que hoy) — ¿confirmás eso, o tiene otro destino? `WallpaperPickerPopup` — ¿sigue accesible por el mismo keybind (`SUPER+CTRL+W`), sin entry dedicado en la barra, o querés que la esquina Cloud/algún otro entry lo dispare?
+### 8.2 `WallpaperPickerPopup.qml` y `HdmiMenu.qml`
 
-### 8.3 Power — botón simple vs. panel con confirmación
+- **`WallpaperPickerPopup.qml`:** sin cambios, sigue con `SUPER+CTRL+W`. (Nota de roadmap, no de este hito: más adelante pasa al launcher.)
+- **`HdmiMenu.qml`:** se mantiene, pero gana una entrada visual nueva: un ícono `monitor` en la píldora de `StatusIcons` (junto a wifi/bluetooth/batería), **visible solo cuando `Hdmi.connected`** — mismo criterio de visibilidad condicional que la cápsula HDMI de hoy (`SystemCapsules.qml`, `visible: Hdmi.connected`). Al tocarlo, abre el menú HDMI como popout que nace del marco (mismas esquinas cóncavas, mismo patrón que el popout de red) — ya no top-right dropdown.
 
-El mockup muestra un botón suelto sin popout ni estado visual de "activo". ¿Se mantiene el mecanismo actual de `PowerMenu.qml` (panel con 5 acciones + hold-to-confirm de 600ms) pero reubicado para nacer de este botón con esquina cóncava (consistente con el resto de popouts), o el mockup representa fielmente la intención final (un click dispara una acción única, ej. siempre abre `hyprlock`, y el resto de acciones viven en otro lado)?
+### 8.3 Power — se mantiene el panel de 5 acciones, solo se reubica
 
-### 8.4 Tray: ¿se pierde el foco-de-ventana de Discord/Spotify?
+El panel actual de `PowerMenu.qml` (5 `ActionButton` con hold-to-confirm de 600ms, arco de progreso radial) **se conserva sin cambios de lógica**. Lo único que cambia es de dónde nace: pasa de ser un dropdown top-right independiente a un popout que nace del botón Power de la barra (último entry, abajo del todo), con el mismo estilo de esquina cóncava que el resto de los popouts del marco. `SUPER+CTRL+Q` (exit directo sin confirmación) y `XF86PowerOff` siguen disparando exactamente lo mismo que hoy.
 
-Hoy clickear a Discord/Spotify en la barra enfoca la ventana si ya corre, o la lanza si no (`app-toggle`). El brief nuevo dice "clic izquierdo abre su popout" — si eso reemplaza el foco-de-ventana, ¿cómo se enfoca la ventana real de Discord/Spotify ahora (un botón dentro del popout, ej. el mismo "Abrir Discord" que ya aparece en el mockup, pero que hoy no existe como acción en ningún script)? ¿Mantenemos `app-toggle` como acción de ese botón?
+### 8.4 Tray — tres gestos de click distintos
 
-### 8.5 Perfiles de energía — ¿qué backend?
+- **Clic izquierdo:** abre el popout (estado/mensajes/mentions, según la app).
+- **Dentro del popout:** un botón "Abrir Discord"/"Abrir Spotify" que reusa la lógica de `app-toggle` que ya existe hoy (enfoca la ventana si corre, la lanza si no) — mismo script, ahora disparado desde un botón del popout en vez de directo desde el ícono de la barra.
+- **Clic medio:** atajo directo, mismo `app-toggle` sin pasar por el popout — para quien quiere el comportamiento de hoy (foco/lanza instantáneo) sin un paso intermedio.
+- **Clic derecho:** menú nativo del tray (`StatusNotifierItem`) — sigue pendiente de investigación en Fase 7 si `Quickshell.Services.SystemTray` (o equivalente) lo expone; no resuelto por esta decisión, solo confirmado que es el comportamiento querido.
 
-¿Hay `power-profiles-daemon`/`powerprofilesctl` ya en uso en este sistema (no encontrado en esta investigación), o preferís implementarlo con otra cosa (ej. `tlp`, o simple toggle de gobernador de CPU a mano)?
+### 8.5 Perfiles de energía — `power-profiles-daemon`
 
-### 8.6 Esquinas cóncavas — ¿aceptás el spike con `QtQuick.Shapes` (§4) como plan A?
+Backend confirmado: `services.power-profiles-daemon.enable = true;` en `configuration.nix`, leído/cambiado vía `powerprofilesctl` (mismo patrón `Process`+`Timer` que ya usan `Network.qml`/`SystemStats.qml`). **Antes de activarlo, Fase 6 debe verificar que no haya `tlp` instalado/habilitado** — ambos servicios pelean por el mismo D-Bus name y gestión de gobernadores de CPU; si `tlp` apareciera en `configuration.nix`/`home.nix`, hay que decidir cuál de los dos se queda antes de tocar nada (no asumido, a confirmar con grep real en Fase 6). Si `powerprofilesctl` no responde (servicio no activo todavía, por ejemplo antes del próximo `switch`), el popout de batería **oculta la fila de perfiles** en vez de mostrarla con datos falsos o rota — mismo criterio que ya usa `PerformanceGauges.qml` con la GPU cuando `nvidia-smi` falla (Hito 004 §20.1: "se trata como null/N/A explícitamente, sin forzar").
 
-Es una decisión real de alcance/riesgo: es la pieza más nueva técnicamente de todo el hito (nada en el repo hizo algo parecido antes) y el proyecto de referencia real la resuelve con un plugin C++ que ya decidimos no adoptar en rondas anteriores. Si el spike no da un resultado visualmente limpio, la alternativa es simplificar el diseño (esquinas redondeadas convexas normales, sin el efecto "mordido"/soldado al marco) — ¿preferís que pare y te muestre el resultado del spike antes de construir el resto, o que siga con el plan B (`RadialGradient` de `Qt5Compat.GraphicalEffects`) sin pedir permiso si el plan A falla?
+### 8.6 Esquinas cóncavas — aprobado como Fase 0.5, spike aislado antes de construir nada más
+
+Plan A (`QtQuick.Shapes`) aprobado, pero con un gate explícito: antes de escribir cualquier archivo dentro de `modules/quickshell/` para este hito, se construye un **spike standalone** (fuera del árbol real, no wireado a `shell.qml`) que solo demuestra la técnica — un marco + un popout con esquinas cóncavas — probado con `qs -p <ruta-del-spike>`, **sin `nixos-rebuild`**. Jerimy lo revisa en su pantalla antes de dar luz verde a seguir. Si falla visualmente, cae a Plan B (`RadialGradient` de `Qt5Compat.GraphicalEffects`) y se avisa antes de continuar — no se decide en silencio. Ver §11 para el detalle del spike construido y qué revisar.
 
 ---
 
@@ -252,8 +256,28 @@ Es una decisión real de alcance/riesgo: es la pieza más nueva técnicamente de
 
 ---
 
-## 10. Estado de ratificación
+## 11. Fase 0.5 — Spike de esquinas cóncavas (ejecutado, pendiente de tu aprobación)
 
-Checkpoint de planificación — nada implementado todavía. Este documento se actualizará (no se reescribirá) a medida que cada fase se complete y se verifique, siguiendo el mismo patrón de addendums que `NIXOS_ARCHITECTURE_HITO_004.md`. **Pendiente de tu revisión antes de tocar cualquier `.qml`/`.lua`** — en particular, las 6 preguntas de §8.
+**Ubicación (no versionada, fuera del repo a propósito):** `/tmp/claude-1000/-home-jerimy-system-nixos/6d60f6c1-9428-46da-be59-127e27d9b79f/scratchpad/concave-spike/` — dos archivos, `shell.qml` (marco + barra simulada + un popout de ejemplo) y `ConcaveCorner.qml` (el componente reusable). Standalone: no importa nada de `modules/quickshell/`, no toca `shell.qml` real, corre como `FloatingWindow` normal (no layer-shell) para no arriesgar la sesión real ni el tiling de Hyprland mientras se prueba.
 
-**FIN DEL CHECKPOINT — Hito 006, Fase 1**
+**Para probarlo vos mismo:**
+```bash
+qs -p /tmp/claude-1000/-home-jerimy-system-nixos/6d60f6c1-9428-46da-be59-127e27d9b79f/scratchpad/concave-spike
+```
+(o seguí usando la instancia que ya dejé corriendo — buscala con `hyprctl clients -j | jq '.[] | select(.class=="org.quickshell")'`, debería verse una ventana flotante de ~660×700 titulada "Spike Hito 006 — esquinas concavas"). Para cerrarla: enfocala y `SUPER+Q`, o `pkill -f "qs -p.*concave-spike"`.
+
+**Qué mirar:** la ventana muestra el marco oscuro (bg `#110f17`), el wallpaper-placeholder redondeado (inset `B=10`, radio `R=25`) y una franja angosta a la izquierda simulando la barra (`W=48`, con un asterisco como logo). A la derecha de la barra, un popout rectangular de ejemplo ("Popout de Red") nace directo del borde derecho de la barra — **fijate en sus esquinas superior-izquierda e inferior-izquierda**: en vez de un ángulo recto de 90°, deberías ver una curva cóncava suave (un "mordisco" redondeado) que hace que el popout se vea soldado a la barra en vez de una ventana cuadrada pegada al lado.
+
+**Resultado de mi propia verificación en vivo (antes de pedirte que mires, para no hacerte revisar algo roto):** lancé el spike con `qs -p`, lo encontré en `hyprctl clients -j` (mapeó como ventana normal, clase `org.quickshell`), le saqué una captura con `grim` acotada a su geometría exacta, y recorté/amplié 500% ambas costuras (arriba y abajo) con `magick`. **La curva cóncava se ve limpia, sin artefactos de aliasing ni huecos** — confirmado con dos filtros de reescalado distintos (uno exagera pixelado a propósito para inspeccionar el trazo, el otro reescala suave para ver cómo se vería realmente en pantalla). Geometría confirmada correcta en las 4 variantes de esquina (`tl`/`tr`/`bl`/`br`) por derivación analítica antes de escribir el código (ver comentarios en `ConcaveCorner.qml`), y las 2 usadas en este spike (`tr` arriba, `br` abajo) se ven exactamente donde deberían.
+
+**Conclusión: Plan A (`QtQuick.Shapes`, sin plugin nativo) funciona.** No hizo falta caer al plan B (`RadialGradient`). La técnica queda lista para reusarse en Fase 3 (marco), Fase 5 (pestaña activa), Fase 3.5-8 (todos los popouts) y la esquina Cloud — siempre la misma `ConcaveCorner.qml`, parametrizada por `size`/`fillColor`/`corner`.
+
+**Pendiente de vos:** confirmar que se ve igual de limpio en tu pantalla real (yo solo pude verificarlo con capturas `grim`, no con tus ojos) antes de que arranque la Fase 2. Si decís que sí, sigo con `ShellConfig.qml`. Si ves algo raro (aliasing, un hueco, un color que no pega), decímelo con el detalle que puedas y ajusto antes de construir nada más encima.
+
+---
+
+## 12. Estado de ratificación
+
+Checkpoint de planificación — spike de la Fase 0.5 ejecutado y auto-verificado, nada del árbol real (`modules/quickshell/`) tocado todavía. Este documento se actualizará (no se reescribirá) a medida que cada fase se complete y se verifique, siguiendo el mismo patrón de addendums que `NIXOS_ARCHITECTURE_HITO_004.md`. **Pendiente de tu aprobación del spike (§11) antes de arrancar la Fase 2.**
+
+**FIN DEL CHECKPOINT — Hito 006, Fase 0.5 completa, a la espera de luz verde para Fase 2**
