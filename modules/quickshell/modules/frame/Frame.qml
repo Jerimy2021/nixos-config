@@ -29,6 +29,16 @@ Variants {
         readonly property int r: ShellConfig.borderRounding
         readonly property color frameColor: Theme.surface
 
+        mask: Region {
+            Region { x: 0; y: 0; width: win.width; height: win.b }
+            Region { x: 0; y: win.height - win.b; width: win.width; height: win.b }
+            Region { x: win.width - win.b; y: 0; width: win.b; height: win.height }
+            Region { x: win.barW; y: win.b; width: win.r; height: win.r }
+            Region { x: win.width - win.b - win.r; y: win.b; width: win.r; height: win.r }
+            Region { x: win.barW; y: win.height - win.b - win.r; width: win.r; height: win.r }
+            Region { x: win.width - win.b - win.r; y: win.height - win.b - win.r; width: win.r; height: win.r }
+        }
+
         Rectangle {
             x: 0; y: 0
             width: win.width
