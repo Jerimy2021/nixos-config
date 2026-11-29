@@ -274,10 +274,17 @@ qs -p /tmp/claude-1000/-home-jerimy-system-nixos/6d60f6c1-9428-46da-be59-127e27d
 
 **Pendiente de vos:** confirmar que se ve igual de limpio en tu pantalla real (yo solo pude verificarlo con capturas `grim`, no con tus ojos) antes de que arranque la Fase 2. Si decís que sí, sigo con `ShellConfig.qml`. Si ves algo raro (aliasing, un hueco, un color que no pega), decímelo con el detalle que puedas y ajusto antes de construir nada más encima.
 
+### 11.1 Aprobado — ronda de feedback (mismo día)
+
+Jerimy aprobó la curva en su pantalla y pidió 2 ajustes antes de pasar a Fase 2:
+
+1. **Borde del popout retirado.** El spike tenía `border.width: 1` en el popout de ejemplo — visible como una línea recta justo en la costura con la barra y con los mosaicos de `ConcaveCorner`, rompiendo la ilusión de superficie continua. Quitado (`border.width: 0`). **Regla que queda fijada para el resto del hito:** cualquier panel/popout que se suelde al marco vía `ConcaveCorner` debe compartir el mismo `fillColor` exacto con sus mosaicos de esquina y **no llevar borde/stroke propio en el lado de la unión** (idealmente en todo el contorno, para no tener que decidir "qué lado sí/no" panel por panel) — documentado también como comentario en el propio componente.
+2. **`ConcaveCorner.qml` promovido del spike (`/tmp`, se pierde al reiniciar) al árbol real:** `modules/quickshell/components/ConcaveCorner.qml`. Contenido idéntico al verificado en el spike, solo se actualizó el comentario de cabecera para dejar de hablar en términos de "spike" (ya es la pieza reusable definitiva) y se agregó la regla del punto 1 como comentario in-situ. `modules/quickshell/components/` es carpeta nueva — no existía ningún componente transversal (fuera de `services/`) compartido entre `bar/`/`dashboard/`/`powermenu/` antes de este hito.
+
 ---
 
 ## 12. Estado de ratificación
 
-Checkpoint de planificación — spike de la Fase 0.5 ejecutado y auto-verificado, nada del árbol real (`modules/quickshell/`) tocado todavía. Este documento se actualizará (no se reescribirá) a medida que cada fase se complete y se verifique, siguiendo el mismo patrón de addendums que `NIXOS_ARCHITECTURE_HITO_004.md`. **Pendiente de tu aprobación del spike (§11) antes de arrancar la Fase 2.**
+Checkpoint de planificación — spike de la Fase 0.5 aprobado por Jerimy (§11.1), `ConcaveCorner.qml` ya vive en `modules/quickshell/components/` (primer archivo real de este hito en el árbol). Arrancando Fase 2 (`ShellConfig.qml`). Este documento se actualizará (no se reescribirá) a medida que cada fase se complete y se verifique, siguiendo el mismo patrón de addendums que `NIXOS_ARCHITECTURE_HITO_004.md`.
 
 **FIN DEL CHECKPOINT — Hito 006, Fase 0.5 completa, a la espera de luz verde para Fase 2**
