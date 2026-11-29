@@ -404,6 +404,24 @@ Fix: `mask: Region { ... }` con un rect por franja (top/right/bottom) + uno por 
 
 `sudo nixos-rebuild switch --rollback`, o `git revert fd464ed 978e6dd`.
 
-## 17. Estado de ratificación
+## 17. Fase 5 — pestaña central de ventana activa (completa)
 
-Fases 0.5, 2, 3 (+ fix de color) y 4 (+ fix de input + atajo de notificaciones) completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de confirmación del fix de input antes de la Fase 5** (pestaña central de ventana activa).
+`ActiveWindowTab.qml` (`modules/topTabs/`): ícono real + `class` de Hyprland, centrada en el área de wallpaper, esquinas cóncavas hacia el marco, "Escritorio" sin ventana enfocada. `Hypr.qml` gana `activeClient` (`hyprctl activewindow -j`). `mask: Region` aplicada desde el inicio (misma lección de la Fase 4) — verificada con `WAYLAND_DEBUG=1`, se angosta junto con el ancho real de la tarjeta.
+
+Verificado en vivo: ícono real de `foot`, fallback "Escritorio" correcto al cambiar a un workspace vacío y volver. `nixos-rebuild build` limpio. Commit `ae76ea5`.
+
+### Cómo verificar
+
+1. `nix-rebuild-fast`.
+2. Confirmar la pestaña arriba-centro: ícono + nombre de la app enfocada, esquinas bien soldadas al marco.
+3. Cambiar de ventana/app y confirmar que el texto/ícono se actualiza.
+4. Ir a un workspace vacío y confirmar que dice "Escritorio".
+5. Confirmar que un clic justo debajo/al lado de la pestaña (fuera de la tarjeta) sigue llegando a la ventana real, no a la pestaña.
+
+### Rollback
+
+`sudo nixos-rebuild switch --rollback`, o `git revert ae76ea5`.
+
+## 18. Estado de ratificación
+
+Fases 0.5, 2, 3, 4 y 5 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de tu confirmación antes de la Fase 6** (popouts de red, bluetooth y batería).
