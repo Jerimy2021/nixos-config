@@ -155,6 +155,7 @@ hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("quickshell ipc call uiState 
 -- mano. SUPER+SHIFT+W, libre (no colisiona con SUPER+CTRL+W del wallpaper
 -- picker) y con mnemónico obvio (W de Workspaces).
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("quickshell ipc call uiState openDashboardTab 3"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("quickshell ipc call uiState toggleNotifCenter"))
 -- CTRL+T (themeswitcher.sh de waybar) se elimina sin reemplazo: ese script
 -- rotaba entre carpetas de temas .css estáticos, algo que no tiene
 -- equivalente directo en QuickShell (el theming vivo por Theme.qml/Palette
