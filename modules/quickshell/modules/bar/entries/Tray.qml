@@ -24,7 +24,8 @@ Item {
             IconButton {
                 icon: "\u{e0bf}"
                 iconColor: Theme.discord
-                active: Hypr.hasClass("discord")
+                active: Hypr.hasClass("discord") || UiState.discordMenuOpen
+                onClicked: UiState.toggleDiscordMenu()
                 onMiddleClicked: discordToggle.running = true
 
                 Process { id: discordToggle; command: ["app-toggle", "discord", "Discord"] }
@@ -33,12 +34,15 @@ Item {
             IconButton {
                 icon: "\u{e0b7}"
                 iconColor: Theme.googleChat
+                active: UiState.googleChatMenuOpen
+                onClicked: UiState.toggleGoogleChatMenu()
             }
 
             IconButton {
                 icon: "\u{e1b8}"
                 iconColor: Theme.spotify
-                active: Hypr.hasClass("Spotify")
+                active: Hypr.hasClass("Spotify") || UiState.mediaMenuOpen
+                onClicked: UiState.toggleMediaMenu()
                 onMiddleClicked: spotifyToggle.running = true
 
                 Process { id: spotifyToggle; command: ["app-toggle", "Spotify", "spotify"] }

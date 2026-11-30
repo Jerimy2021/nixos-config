@@ -16,6 +16,10 @@ Singleton {
     readonly property bool networkMenuOpen: openPanel === "networkMenu"
     readonly property bool bluetoothMenuOpen: openPanel === "bluetoothMenu"
     readonly property bool batteryMenuOpen: openPanel === "batteryMenu"
+    readonly property bool discordMenuOpen: openPanel === "discordMenu"
+    readonly property bool googleChatMenuOpen: openPanel === "googleChatMenu"
+    readonly property bool mediaMenuOpen: openPanel === "mediaMenu"
+    readonly property bool cloudMenuOpen: openPanel === "cloudMenu"
 
     property int dashboardTab: 0
     property bool barHovered: false
@@ -49,6 +53,10 @@ Singleton {
     function toggleNetworkMenu() { toggle("networkMenu"); }
     function toggleBluetoothMenu() { toggle("bluetoothMenu"); }
     function toggleBatteryMenu() { toggle("batteryMenu"); }
+    function toggleDiscordMenu() { toggle("discordMenu"); }
+    function toggleGoogleChatMenu() { toggle("googleChatMenu"); }
+    function toggleMediaMenu() { toggle("mediaMenu"); }
+    function toggleCloudMenu() { toggle("cloudMenu"); }
 
     function closeAll() {
         root.openPanel = "";
@@ -65,6 +73,10 @@ Singleton {
         function toggleNetworkMenu(): void { root.toggleNetworkMenu(); }
         function toggleBluetoothMenu(): void { root.toggleBluetoothMenu(); }
         function toggleBatteryMenu(): void { root.toggleBatteryMenu(); }
+        function toggleDiscordMenu(): void { root.toggleDiscordMenu(); }
+        function toggleGoogleChatMenu(): void { root.toggleGoogleChatMenu(); }
+        function toggleMediaMenu(): void { root.toggleMediaMenu(); }
+        function toggleCloudMenu(): void { root.toggleCloudMenu(); }
         function setDashboardTab(index: int): void { root.setDashboardTab(index); }
         function openDashboardTab(index: int): void { root.openDashboardTab(index); }
         function closeAll(): void { root.closeAll(); }

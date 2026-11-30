@@ -11,6 +11,15 @@ Singleton {
 
     readonly property real volume: (sink && sink.audio) ? sink.audio.volume : 0
     readonly property bool muted: (sink && sink.audio) ? sink.audio.muted : false
+    readonly property bool sourceMuted: (source && source.audio) ? source.audio.muted : false
+
+    function toggleSinkMuted() {
+        if (sink && sink.audio) sink.audio.muted = !sink.audio.muted;
+    }
+
+    function toggleSourceMuted() {
+        if (source && source.audio) source.audio.muted = !source.audio.muted;
+    }
 
     property list<var> playbackNodes: []
     property list<var> captureNodes: []
