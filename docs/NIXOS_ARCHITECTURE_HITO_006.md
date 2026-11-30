@@ -422,6 +422,31 @@ Verificado en vivo: ícono real de `foot`, fallback "Escritorio" correcto al cam
 
 `sudo nixos-rebuild switch --rollback`, o `git revert ae76ea5`.
 
-## 18. Estado de ratificación
+## 18. Fase 6 — popouts de red, bluetooth y batería (completa)
 
-Fases 0.5, 2, 3, 4 y 5 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de tu confirmación antes de la Fase 6** (popouts de red, bluetooth y batería).
+`PopoutFrame.qml` (`modules/bar/popouts/`): base compartida (anclaje full-height, mask, 2 esquinas cóncavas, animación, cierre por click afuera) — evita repetir la lógica de mask que ya causó 2 bugs reales en fases anteriores. `Network.qml` adapta el `NetworkMenu.qml` de Hito 004 (retirado); `Bluetooth.qml` y `Battery.qml` son nuevos. `PowerProfiles.qml` (servicio nuevo, `powerprofilesctl`) oculta la fila de perfiles si el servicio no responde — confirmado sin `tlp` en el repo antes de habilitar `services.power-profiles-daemon`.
+
+`UiState.qml` refactorizado a un solo `openPanel: string` (antes 8+ booleanos con listas manuales de exclusión mutua por función) — mismas propiedades públicas, ahora `readonly`/derivadas, sin cambios en los consumidores existentes.
+
+Bug real corregido en vivo: el popout de red se posicionaba con `cardTop` negativo (lista de redes sin límite de alto empujaba la tarjeta fuera de pantalla) — faltaba el `Flickable` con tope de alto que sí tenía el `NetworkMenu.qml` original. Restaurado + clamp defensivo en `PopoutFrame.qml`.
+
+Verificado con `qs -p`: los 3 popouts muestran datos reales (redes WiFi del entorno, dispositivos Bluetooth emparejados, batería real al 37% cargando), `WAYLAND_DEBUG=1` confirma mask acotada a la tarjeta en los 3. Commit `f0a1b58`.
+
+**Pendiente, no bloqueante:** `HdmiMenu.qml` sigue con el dropdown top-right viejo — la decisión §8.2 pedía el mismo estilo de popout que wifi; no se hizo en esta fase (fuera del scope original de Fase 6). ¿Lo hago ahora como ajuste rápido, o lo dejamos para una pasada de pulido aparte?
+
+### Cómo verificar
+
+1. `nix-rebuild-fast`.
+2. Click en wifi/bluetooth/batería en la barra: cada uno abre su popout naciendo de la barra, con esquinas cóncavas.
+3. Red: lista real de WiFi, conectar a una red abierta, toggle ON/OFF.
+4. Bluetooth: lista de dispositivos emparejados, "Buscar dispositivos".
+5. Batería: porcentaje real + barra; fila de perfiles de energía visible (powerprofilesctl ya instalado tras el switch) — probar cambiar de perfil.
+6. Confirmar que abrir uno cierra cualquier otro panel que estuviera abierto (dashboard, power menu, etc.).
+
+### Rollback
+
+`sudo nixos-rebuild switch --rollback`, o `git revert f0a1b58`.
+
+## 19. Estado de ratificación
+
+Fases 0.5, 2, 3, 4, 5 y 6 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de tu confirmación antes de la Fase 7** (tray + sus popouts).
