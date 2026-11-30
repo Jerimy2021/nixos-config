@@ -101,7 +101,8 @@
   services.blueman.enable = true;
 
   services.upower.enable = true;
-  
+  services.power-profiles-daemon.enable = true;
+
   services.openssh = {
     enable = true;
     ports = [ 22 ];

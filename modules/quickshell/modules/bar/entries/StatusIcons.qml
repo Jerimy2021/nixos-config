@@ -35,15 +35,16 @@ Item {
 
             IconButton {
                 icon: "\u{e1a7}"
-                active: BluetoothStatus.powered
-                onClicked: BluetoothStatus.toggle()
+                active: BluetoothStatus.powered || UiState.bluetoothMenuOpen
+                onClicked: UiState.toggleBluetoothMenu()
             }
 
             IconButton {
                 icon: "\u{e1a4}"
                 iconRotation: 90
-                active: Battery.charging
+                active: Battery.charging || UiState.batteryMenuOpen
                 iconColor: Battery.present && Battery.percent <= 15 && !Battery.charging ? Theme.danger : Theme.textPrimary
+                onClicked: UiState.toggleBatteryMenu()
             }
         }
     }

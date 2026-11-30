@@ -9,7 +9,7 @@ import qs.modules.dashboard
 import qs.modules.notifications
 import qs.modules.powermenu
 import qs.modules.hdmi
-import qs.modules.network
+import qs.modules.bar.popouts
 
 // Punto de entrada de QuickShell (Hito 004). Reemplaza waybar + swaync.
 // Estructura modular: cada pieza (barra, dashboard, notificaciones) vive en
@@ -30,7 +30,9 @@ ShellRoot {
     NotificationCenter {}
     PowerMenu {}
     HdmiMenu {}
-    NetworkMenu {}
+    Network {}
+    Bluetooth {}
+    Battery {}
 
     // Los singletons pragma Singleton de QML se crean perezosamente en el
     // primer acceso — este QtObject fuerza a WorkspaceSync a existir desde
