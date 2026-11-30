@@ -13,6 +13,10 @@ Singleton {
     property var profiles: []
     property string current: ""
     readonly property int minutesLeft: -1
+    readonly property bool isTemporary: current === "temp-terraform-bootstrap"
+    readonly property string consoleUrl: account.length > 0
+        ? "https://" + account + ".signin.aws.amazon.com/console"
+        : "https://console.aws.amazon.com/"
 
     function parseProfiles(text) {
         var names = [];
@@ -38,6 +42,14 @@ Singleton {
     function activate(name) {
         root.current = name;
         root.checkStatus();
+        contextProc.command = ["bash", "-c",
+            "mkdir -p \"$HOME/.cache/quickshell\" && " +
+            "touch \"$HOME/.cache/quickshell/cloud-context.sh\" && " +
+            "grep -v '^export AWS_PROFILE=' \"$HOME/.cache/quickshell/cloud-context.sh\" > \"$HOME/.cache/quickshell/cloud-context.sh.tmp\" || true; " +
+            "mv \"$HOME/.cache/quickshell/cloud-context.sh.tmp\" \"$HOME/.cache/quickshell/cloud-context.sh\"; " +
+            "echo \"export AWS_PROFILE=\\\"$1\\\"\" >> \"$HOME/.cache/quickshell/cloud-context.sh\"",
+            "_", name];
+        contextProc.running = true;
     }
 
     function openTerminal() {
@@ -45,8 +57,13 @@ Singleton {
         openProc.running = true;
     }
 
+    function openConsole() {
+        consoleProc.command = ["firefox", "--new-window", root.consoleUrl];
+        consoleProc.running = true;
+    }
+
     function renew() {
-        renewProc.command = ["foot", "-e", "aws", "sso", "login", "--use-device-code", "--profile", root.current];
+        renewProc.command = ["foot", "-e", "aws", "configure", "--profile", root.current];
         renewProc.running = true;
     }
 
@@ -84,6 +101,8 @@ Singleton {
     }
 
     Process { id: openProc }
+    Process { id: consoleProc }
+    Process { id: contextProc }
     Process { id: renewProc; onExited: root.checkStatus() }
 
     Timer {

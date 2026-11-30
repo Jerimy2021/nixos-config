@@ -375,7 +375,10 @@ in
         fi 
       '')
       (lib.mkOrder 1000 ''
-        source ~/.p10k.zsh 
+        source ~/.p10k.zsh
+        typeset -g -a POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS
+        POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS+=(aws gcloud)
+        [ -f "$HOME/.cache/quickshell/cloud-context.sh" ] && source "$HOME/.cache/quickshell/cloud-context.sh"
         eval "$(zoxide init zsh)"
 
         export LS_COLORS="$(vivid generate lava)"

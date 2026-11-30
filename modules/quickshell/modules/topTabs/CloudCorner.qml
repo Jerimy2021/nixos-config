@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 import qs.services
@@ -30,7 +31,9 @@ Variants {
         readonly property int pr: Math.min(ShellConfig.borderRounding, 22)
         readonly property real tabH: b + 30
         readonly property var providers: [CloudGcp, CloudAws]
-        readonly property real cardWidth: 360
+        readonly property real openWidth: 400
+        readonly property real closedWidth: head.implicitWidth + 24
+        readonly property real cardWidth: UiState.cloudMenuOpen ? openWidth : closedWidth
         readonly property real cardX: win.width - cardWidth
 
         MouseArea {
@@ -52,6 +55,7 @@ Variants {
             color: Theme.surface
             clip: true
 
+            Behavior on width { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
             Behavior on height { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
             Behavior on color { ColorAnimation { duration: Theme.durSlow } }
 
@@ -135,6 +139,12 @@ Variants {
                         id: providerCard
                         required property var modelData
                         property bool listOpen: false
+                        property bool justCopied: false
+
+                        readonly property string idLabel: providerCard.modelData.kind === "gcp" ? "Project ID" : "Account ID"
+                        readonly property string idValue: providerCard.modelData.kind === "gcp" ? providerCard.modelData.projectId : providerCard.modelData.account
+                        readonly property bool isValid: providerCard.modelData.status === "active"
+                        readonly property bool isTemp: providerCard.modelData.kind === "aws" && providerCard.modelData.isTemporary
 
                         width: parent.width
                         height: inner.implicitHeight + 24
@@ -175,6 +185,7 @@ Variants {
                                     anchors.left: parent.left
                                     anchors.leftMargin: 44
                                     anchors.right: parent.right
+                                    anchors.rightMargin: 90
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: 1
 
@@ -191,7 +202,7 @@ Variants {
                                     Text {
                                         width: parent.width
                                         elide: Text.ElideRight
-                                        text: providerCard.modelData.account || "—"
+                                        text: providerCard.idLabel + ": " + (providerCard.idValue || "—")
                                         color: Theme.textMuted
                                         font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 10
@@ -204,13 +215,13 @@ Variants {
                                     width: statusText.implicitWidth + 16
                                     height: 20
                                     radius: 10
-                                    color: providerCard.modelData.status === "active" ? Theme.withAlpha(Theme.ok, 0.18) : Theme.withAlpha(Theme.danger, 0.18)
+                                    color: providerCard.isValid ? Theme.withAlpha(Theme.ok, 0.18) : Theme.withAlpha(Theme.danger, 0.18)
 
                                     Text {
                                         id: statusText
                                         anchors.centerIn: parent
-                                        text: providerCard.modelData.status === "active" ? "Activa" : (providerCard.modelData.status === "expired" ? "Expirada" : "Desconocida")
-                                        color: providerCard.modelData.status === "active" ? Theme.ok : Theme.danger
+                                        text: providerCard.modelData.status === "unknown" ? "Desconocida" : (providerCard.isValid ? "Válida" : "Inválida")
+                                        color: providerCard.isValid ? Theme.ok : Theme.danger
                                         font.family: Theme.fontUI
                                         font.pixelSize: 10
                                         font.bold: true
@@ -219,16 +230,17 @@ Variants {
                             }
 
                             Row {
+                                visible: providerCard.isTemp
                                 width: parent.width
                                 spacing: 6
 
                                 Rectangle {
-                                    width: parent.width - (providerCard.modelData.status === "expired" ? 170 : 90)
-                                    height: 32
+                                    width: parent.width
+                                    height: warnText.implicitHeight + 14
                                     radius: 10
-                                    color: Theme.surface
+                                    color: Theme.withAlpha(Theme.warn, 0.18)
                                     border.width: 1
-                                    border.color: Theme.withAlpha(Theme.textMuted, 0.3)
+                                    border.color: Theme.withAlpha(Theme.warn, 0.5)
 
                                     Row {
                                         anchors.left: parent.left
@@ -236,97 +248,65 @@ Variants {
                                         anchors.right: parent.right
                                         anchors.rightMargin: 10
                                         anchors.verticalCenter: parent.verticalCenter
-                                        spacing: 6
+                                        spacing: 8
 
                                         Text {
-                                            width: parent.width - 20
-                                            elide: Text.ElideRight
-                                            text: providerCard.modelData.current || "sin perfil"
+                                            text: "\u{e002}"
+                                            color: Theme.warn
+                                            font.family: Theme.fontIcons
+                                            font.pixelSize: 15
+                                        }
+
+                                        Text {
+                                            id: warnText
+                                            width: parent.width - 24
+                                            wrapMode: Text.WordWrap
+                                            text: "Perfil temporal — bórralo cuando termines"
                                             color: Theme.textPrimary
-                                            font.family: "JetBrainsMono Nerd Font"
+                                            font.family: Theme.fontUI
                                             font.pixelSize: 11
                                         }
+                                    }
+                                }
+                            }
 
-                                        Text {
-                                            text: providerCard.listOpen ? "\u{e5ce}" : "\u{e5d7}"
-                                            color: Theme.textMuted
-                                            font.family: Theme.fontIcons
-                                            font.pixelSize: 14
-                                        }
+                            Rectangle {
+                                width: parent.width
+                                height: 32
+                                radius: 10
+                                color: Theme.surface
+                                border.width: 1
+                                border.color: Theme.withAlpha(Theme.textMuted, 0.3)
+
+                                Row {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 10
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 6
+
+                                    Text {
+                                        width: parent.width - 20
+                                        elide: Text.ElideRight
+                                        text: providerCard.modelData.current || "sin perfil"
+                                        color: Theme.textPrimary
+                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.pixelSize: 11
                                     }
 
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: providerCard.listOpen = !providerCard.listOpen
+                                    Text {
+                                        text: providerCard.listOpen ? "\u{e5ce}" : "\u{e5d7}"
+                                        color: Theme.textMuted
+                                        font.family: Theme.fontIcons
+                                        font.pixelSize: 14
                                     }
                                 }
 
-                                Rectangle {
-                                    visible: providerCard.modelData.status === "expired"
-                                    width: 80
-                                    height: 32
-                                    radius: 10
-                                    color: Theme.danger
-
-                                    Row {
-                                        anchors.centerIn: parent
-                                        spacing: 4
-
-                                        Text {
-                                            text: "\u{e5d5}"
-                                            color: Theme.textOnDanger
-                                            font.family: Theme.fontIcons
-                                            font.pixelSize: 14
-                                        }
-
-                                        Text {
-                                            text: "Renovar"
-                                            color: Theme.textOnDanger
-                                            font.family: Theme.fontUI
-                                            font.pixelSize: 11
-                                            font.bold: true
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: providerCard.modelData.renew()
-                                    }
-                                }
-
-                                Rectangle {
-                                    width: 80
-                                    height: 32
-                                    radius: 10
-                                    color: Theme.withAlpha(Theme.activeAccent, 0.25)
-
-                                    Row {
-                                        anchors.centerIn: parent
-                                        spacing: 4
-
-                                        Text {
-                                            text: "\u{eb8e}"
-                                            color: Theme.activeAccent
-                                            font.family: Theme.fontIcons
-                                            font.pixelSize: 14
-                                        }
-
-                                        Text {
-                                            text: "Terminal"
-                                            color: Theme.activeAccent
-                                            font.family: Theme.fontUI
-                                            font.pixelSize: 11
-                                            font.bold: true
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: providerCard.modelData.openTerminal()
-                                    }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: providerCard.listOpen = !providerCard.listOpen
                                 }
                             }
 
@@ -378,6 +358,121 @@ Variants {
                                                 providerCard.listOpen = false;
                                             }
                                         }
+                                    }
+                                }
+                            }
+
+                            Row {
+                                width: parent.width
+                                spacing: 6
+
+                                Rectangle {
+                                    width: providerCard.isValid ? (parent.width - 6) / 2 : (parent.width - 12) / 3
+                                    height: 32
+                                    radius: 10
+                                    color: Theme.withAlpha(Theme.activeAccent, 0.2)
+
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 4
+
+                                        Text {
+                                            text: "\u{e895}"
+                                            color: Theme.activeAccent
+                                            font.family: Theme.fontIcons
+                                            font.pixelSize: 13
+                                        }
+
+                                        Text {
+                                            text: "Consola web"
+                                            color: Theme.activeAccent
+                                            font.family: Theme.fontUI
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: providerCard.modelData.openConsole()
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: providerCard.isValid ? (parent.width - 6) / 2 : (parent.width - 12) / 3
+                                    height: 32
+                                    radius: 10
+                                    color: Theme.surface
+                                    border.width: 1
+                                    border.color: Theme.withAlpha(Theme.textMuted, 0.3)
+
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 4
+
+                                        Text {
+                                            text: providerCard.justCopied ? "\u{e5ca}" : "\u{e14d}"
+                                            color: providerCard.justCopied ? Theme.ok : Theme.textPrimary
+                                            font.family: Theme.fontIcons
+                                            font.pixelSize: 13
+                                        }
+
+                                        Text {
+                                            text: providerCard.justCopied ? "Copiado" : "Copiar ID"
+                                            color: providerCard.justCopied ? Theme.ok : Theme.textPrimary
+                                            font.family: Theme.fontUI
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            copyIdProc.command = ["bash", "-c", "printf '%s' \"$1\" | wl-copy", "_", providerCard.idValue];
+                                            copyIdProc.running = true;
+                                            providerCard.justCopied = true;
+                                            copiedTimer.restart();
+                                        }
+                                    }
+
+                                    Process { id: copyIdProc }
+                                    Timer { id: copiedTimer; interval: 1500; onTriggered: providerCard.justCopied = false }
+                                }
+
+                                Rectangle {
+                                    visible: !providerCard.isValid
+                                    width: (parent.width - 12) / 3
+                                    height: 32
+                                    radius: 10
+                                    color: Theme.danger
+
+                                    Row {
+                                        anchors.centerIn: parent
+                                        spacing: 4
+
+                                        Text {
+                                            text: "\u{e5d5}"
+                                            color: Theme.textOnDanger
+                                            font.family: Theme.fontIcons
+                                            font.pixelSize: 13
+                                        }
+
+                                        Text {
+                                            text: "Renovar"
+                                            color: Theme.textOnDanger
+                                            font.family: Theme.fontUI
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: providerCard.modelData.renew()
                                     }
                                 }
                             }
