@@ -478,6 +478,36 @@ Verificado con `qs -p`: chips con punto rojo (CLIs no instaladas todavía en est
 
 `sudo nixos-rebuild switch --rollback`, o `git revert 592e1ab 7da32a6` (en ese orden, Fase 8 depende de nada de Fase 7 así que el orden no es estrictamente necesario, pero evita conflictos de revert).
 
-## 21. Estado de ratificación
+## 22. Fix — esquina Cloud: ancho al contenido + rediseño de tarjeta
 
-Fases 0.5, 2, 3, 4, 5, 6, 7 y 8 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo (datos reales donde fue posible: WiFi, Bluetooth, batería, perfiles AWS). Quedan pendientes, fuera del alcance ya cubierto: `HdmiMenu.qml` sin restylear (diferido a pedido de Jerimy, ver §18), menú nativo del tray al clic derecho (Fase 7, pendiente de investigar `Quickshell.Services.SystemTray`), verificación del filtro de Google Chat con una notificación real, y confirmación visual de todo lo anterior tras el próximo `switch`.
+Feedback de Jerimy sobre la Fase 8 ya switcheada: ancho fijo (360px) no coincidía con el contenido real (~150px cerrada), y la tarjeta necesitaba Válida/Inválida en vez de Activa/Expirada, IDs reales, selector que aplique a terminales nuevas, aviso de perfil temporal, y Consola web/Copiar ID en vez de Terminal.
+
+**Ancho:** `cardWidth` pasa a ser `head.implicitWidth + 24` cerrada (antes 360 fijo), animado a 400px al abrir (`Behavior on width`, igual mecanismo que la altura). Verificado con `WAYLAND_DEBUG=1` capturando la transición completa: `151→201→243→307→331→...→400`, con el `mask` recalculándose en cada frame al tamaño real — nunca más grande que el contenido.
+
+**Selector aplicado a terminales nuevas:** `activate()` en `CloudGcp`/`CloudAws` escribe `~/.cache/quickshell/cloud-context.sh` (`CLOUDSDK_ACTIVE_CONFIG_NAME`/`AWS_PROFILE`, cada uno preservando la línea del otro proveedor). `home.nix` hace que `zsh` lo source en cada terminal nueva + agrega `aws`/`gcloud` a `POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS` **sin tocar `~/.p10k.zsh`** (ese archivo es un dotfile generado por el wizard de p10k, fuera del flake — tocarlo habría sido una edición imperativa fuera de Nix).
+
+**Tarjeta:** estado Válida/Inválida/Desconocida; `Account ID`/`Project ID` reales; aviso amarillo + etiqueta si el perfil AWS activo es `temp-terraform-bootstrap`; botones "Consola web" (`console.cloud.google.com/home/dashboard?project=<projectId>` para GCP, `https://<accountId>.signin.aws.amazon.com/console` para AWS) + "Copiar ID" (`wl-copy`, feedback "Copiado" 1.5s) + "Renovar" solo si inválida (`gcloud auth login` / `aws configure --profile <nombre>`). Botón Terminal retirado.
+
+**Limitación honesta sobre "Consola web" de AWS:** con llaves de acceso estáticas (IAM user, no SSO) no existe una forma real de auto-loguear la sesión web — el link de `*.signin.aws.amazon.com/console` solo pre-llena el Account ID, igual pide usuario/contraseña de IAM a mano. No hay forma de evitar esto sin migrar a AWS SSO/Identity Center.
+
+**Hallazgo real durante la verificación, no asumido:** `~/.aws/config` y `~/.aws/credentials` en este chequeo solo tienen `[default]`/`[profile visible]` — los 3 perfiles nombrados (`jeri-dev`, `devops-lab`, `temp-terraform-bootstrap`) que mencionás todavía no aparecen en ninguno de los dos archivos. El código los va a mostrar apenas existan (lee los archivos reales, no hay nada hardcodeado) — probablemente falta terminar de guardarlos. GCP: la config "personal" sí aparece activa, pero su Project ID vino vacío — confirmá si esa config tiene un project seteado (`gcloud config configurations describe personal`).
+
+Verificado con `qs -p` + datos reales (cuenta GCP "personal", Account ID AWS real `900049843076`, perfil "default"). `nixos-rebuild build` limpio. Commit `bb68bb8`.
+
+### Cómo verificar
+
+1. `nix-rebuild-fast`.
+2. Esquina Cloud cerrada: debería verse angosta, ajustada a cloud+GCP+AWS, no un espacio vacío grande.
+3. Click para abrir: crece suavemente a ~400px, confirmá que las 2 tarjetas muestran Account ID/Project ID reales y el estado correcto.
+4. Si falta configurar los perfiles AWS nombrados o el project de GCP, hacelo y confirmá que aparecen solos (sin reiniciar `qs`, el `Timer` de 5 min los refresca, o abrí/cerrá el popout para forzar un refresh inmediato).
+5. Elegí un perfil/config distinto desde el selector, abrí una terminal nueva (`SUPER+Enter` o lo que uses) y confirmá con `echo $AWS_PROFILE`/`echo $CLOUDSDK_ACTIVE_CONFIG_NAME` que quedó seteado, y que el prompt (p10k) muestra el segmento correspondiente.
+6. "Copiar ID" → pegá en cualquier lado y confirmá que copió el ID correcto.
+7. "Consola web" → confirmá que abre Firefox a la cuenta/proyecto correcto (AWS va a pedir login manual igual, ver limitación de arriba).
+
+### Rollback
+
+`sudo nixos-rebuild switch --rollback`, o `git revert bb68bb8`.
+
+## 23. Estado de ratificación
+
+Fases 0.5 a 8 completas + fix de ancho/rediseño de la esquina Cloud, verificadas con `nixos-rebuild build` + `qs -p` en vivo (datos reales donde fue posible). Pendiente de tu confirmación post-switch. Quedan pendientes, fuera del alcance ya cubierto: `HdmiMenu.qml` sin restylear (diferido a pedido de Jerimy, ver §18), menú nativo del tray al clic derecho (Fase 7, pendiente de investigar `Quickshell.Services.SystemTray`), verificación del filtro de Google Chat con una notificación real, y los 3 perfiles AWS nombrados / el project de GCP (§22).
