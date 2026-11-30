@@ -447,6 +447,37 @@ Verificado con `qs -p`: los 3 popouts muestran datos reales (redes WiFi del ento
 
 `sudo nixos-rebuild switch --rollback`, o `git revert f0a1b58`.
 
-## 19. Estado de ratificación
+## 19. Fase 7 — tray y sus popouts: Discord, Google Chat, Media (completa)
 
-Fases 0.5, 2, 3, 4, 5 y 6 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo. **Pendiente de tu confirmación antes de la Fase 7** (tray + sus popouts).
+`Discord.qml`/`GoogleChat.qml` filtran `NotifServer.history` por `appName` (fase 1, sin API, tal como pedía el brief original) — lista real de notificaciones + contador, sin inventar presencia/estado "en línea" que no existe. Discord suma mic/salida (`Volume.toggleSourceMuted`/`toggleSinkMuted`, nuevos en `Volume.qml`) y "Abrir Discord" (`app-toggle`). Google Chat suma "Abrir Google Chat" (`firefox` a `chat.google.com`) — sin vista de hilo/respuesta, diferido a Fase 2 explícitamente por el brief. `Media.qml` usa `Quickshell.Services.Mpris` (jugador activo: el que esté reproduciendo, si no el primero de la lista), con el botón play transformando forma+ícono al pausar.
+
+`Tray.qml`: clic izquierdo abre el popout; clic medio sigue siendo el atajo directo (`app-toggle`) para Discord/Spotify; clic derecho (menú nativo) queda pendiente de `Quickshell.Services.SystemTray` — no implementado todavía (confirmado disponible en los `.qmltypes` de esta versión, ver §7 de riesgos técnicos).
+
+**Filtro de Google Chat sin verificar con datos reales:** no hay forma de confirmar en este entorno qué `appName` real llegaría de una notificación de Google Chat (típicamente vía navegador, no una app nativa) — el filtro actual busca "chat.google.com" o "google chat" en `appName`+`summary`+`body` como heurística razonable, pero **necesita confirmación con una notificación real** la primera vez que llegue una.
+
+Verificado con `qs -p`: Discord/GoogleChat muestran "sin notificaciones"/"sin conversaciones nuevas" correctamente (datos reales, ninguna notificación de esas apps en este momento), Media muestra "Nada reproduciendo". Exclusión mutua confirmada dentro del mismo proceso. `WAYLAND_DEBUG=1` confirma mask acotada en los 3. Commit `7da32a6`.
+
+## 20. Fase 8 — esquina Cloud: GCP y AWS (completa)
+
+`CloudGcp.qml`/`CloudAws.qml` (`services/cloud/`) con la interfaz común del brief (`status`/`account`/`profiles`/`current`/`activate`/`openTerminal`/`renew`). `minutesLeft` queda en `-1` (sin mostrar un conteo) en vez de inventar un número — ninguna CLI da la expiración del token directo sin decodificarlo, y este proyecto no fabrica datos que no puede respaldar (mismo criterio que `PowerProfiles.available` en la Fase 6).
+
+`CloudCorner.qml` (`modules/topTabs/`): una sola tarjeta top-right con altura animada (mismo mecanismo que `PopoutFrame`) — los chips GCP/AWS con punto de estado son la cabecera de la misma tarjeta que se expande, no una forma separada superpuesta (así lo resuelve el mockup, confirmado releyendo su estructura real antes de construir). `google-cloud-sdk`+`awscli2` agregados a `home.packages`.
+
+Verificado con `qs -p`: chips con punto rojo (CLIs no instaladas todavía en este entorno de prueba — estado "Desconocida", no roto), parseo real de `~/.aws/config` confirmado (encontró el perfil "default" real). `WAYLAND_DEBUG=1` confirma mask acotada. `nixos-rebuild build` limpio, incluyendo la descarga real de `google-cloud-sdk`/`awscli2`. Commit `592e1ab`.
+
+### Cómo verificar (Fases 7 y 8 juntas)
+
+1. `nix-rebuild-fast` (primera vez que se instalan `google-cloud-sdk`/`awscli2`, puede tardar un poco más de lo habitual).
+2. **Tray:** clic en Discord → popout con notificaciones reales (o "Sin notificaciones"), mic/salida, "Abrir Discord". Clic en Google Chat → lista o "Sin conversaciones nuevas", "Abrir Google Chat". Clic en Spotify → popout de Media (reproducí algo para confirmar carátula/progreso/controles; el botón play debe cambiar de forma al pausar).
+3. **Clic medio** en Discord/Spotify sigue enfocando/lanzando la app directo, sin abrir el popout.
+4. **Esquina Cloud (arriba a la derecha):** debería mostrar el ícono de nube + chips GCP/AWS con punto verde o rojo según corresponda a tus sesiones reales. Clic en cualquiera despliega la tarjeta completa — confirmá cuenta/proyecto real, el selector de perfil (desplegable), y que "Terminal" abra un `foot` con el perfil correcto exportado (`echo $CLOUDSDK_ACTIVE_CONFIG_NAME` / `echo $AWS_PROFILE`).
+5. Si tenés una sesión de AWS expirada, confirmá que aparece el botón "Renovar" y que dispara `aws sso login --use-device-code` en una terminal nueva.
+6. Si llega una notificación real de Google Chat, avisame si el filtro la detectó — es lo único de esta ronda que no pude verificar con datos reales (ver §19).
+
+### Rollback
+
+`sudo nixos-rebuild switch --rollback`, o `git revert 592e1ab 7da32a6` (en ese orden, Fase 8 depende de nada de Fase 7 así que el orden no es estrictamente necesario, pero evita conflictos de revert).
+
+## 21. Estado de ratificación
+
+Fases 0.5, 2, 3, 4, 5, 6, 7 y 8 completas, verificadas con `nixos-rebuild build` + `qs -p` en vivo (datos reales donde fue posible: WiFi, Bluetooth, batería, perfiles AWS). Quedan pendientes, fuera del alcance ya cubierto: `HdmiMenu.qml` sin restylear (diferido a pedido de Jerimy, ver §18), menú nativo del tray al clic derecho (Fase 7, pendiente de investigar `Quickshell.Services.SystemTray`), verificación del filtro de Google Chat con una notificación real, y confirmación visual de todo lo anterior tras el próximo `switch`.
