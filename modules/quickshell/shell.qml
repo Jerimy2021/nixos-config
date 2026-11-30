@@ -24,6 +24,7 @@ ShellRoot {
     Frame {}
     Bar {}
     ActiveWindowTab {}
+    CloudCorner {}
     Dashboard {}
     WallpaperPickerPopup {}
     NotificationPopups {}

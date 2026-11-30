@@ -73,6 +73,8 @@ in
 	protonvpn-gui
     wireguard-tools
     tor-browser
+    google-cloud-sdk
+    awscli2
     nixfm
     mis-scripts.nixfm-fileops
 
