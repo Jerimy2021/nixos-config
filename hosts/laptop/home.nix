@@ -45,6 +45,8 @@ in
   fonts.fontconfig.enable = true;
 
   home.sessionVariables = {
+    NIXOS_HOST = "laptop";
+
     TERMINAL = "foot";
     TERM = "foot";
     QT_QPA_PLATFORMTHEME = "qt6ct";
@@ -88,7 +90,7 @@ in
     slurp
     wlsunset
     hyprshade
-    grimblast         
+    grimblast
 
     # 3. MULTIMEDIA Y CONTROL
     pavucontrol
@@ -128,7 +130,7 @@ in
     qalculate-gtk
     spotify
     discord
-    
+
     # 7. DESARROLLO
     nodejs_22
     claude-code
@@ -145,7 +147,7 @@ in
     psmisc
     matugen
     glib
-    bc 
+    bc
     findutils
     pywal
 
@@ -157,7 +159,7 @@ in
     aircrack-ng
     termshark
     rsync
-    
+
     # 11. SCRIPTS NATIVOS DE NIX
     mis-scripts.hypr-gamemode
     mis-scripts.set-wallpaper
@@ -204,7 +206,7 @@ in
     "kdeglobals".source = ../../modules/kde-integration/kdeglobals;
     "qt6ct/qt6ct.conf".source = ../../modules/kde-integration/qt6ct.conf;
   };
-  
+
   dconf.settings = {
      "org/gnome/desktop/wm/preferences" = {
      button-layout = "close,minimize,maximize:";
@@ -219,7 +221,7 @@ in
   # --- APLICACIONES POR DEFECTO (LA SOLUCIÓN A THUNAR) ---
   xdg = {
     enable = true;
-    
+
     # 1. Creamos un acceso directo "falso" que obliga a usar Foot
     desktopEntries.nvim-foot = {
       name = "Neovim (Foot)";
@@ -345,7 +347,7 @@ in
       };
     };
   };
-  
+
   programs.rofi = {
     enable = true;
     package = pkgs.rofi;
@@ -358,7 +360,7 @@ in
     enableCompletion = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
-    
+
     shellAliases = {
       ls = "eza --icons";
       ll = "eza -l --icons";
@@ -369,10 +371,10 @@ in
 
     initContent = lib.mkMerge [
       (lib.mkOrder 100 ''
-        if [[ "$(tty)" == /dev/tty[0-9]* ]]; then 
+        if [[ "$(tty)" == /dev/tty[0-9]* ]]; then
           exec bash
           fastfetch
-        fi 
+        fi
       '')
       (lib.mkOrder 1000 ''
         source ~/.p10k.zsh
@@ -383,14 +385,14 @@ in
 
         export LS_COLORS="$(vivid generate lava)"
         export EZA_COLORS="$(vivid generate lava)"
-        typeset -A ZSH_HIGHLIGHT_STYLES 
-        ZSH_HIGHLIGHT_STYLES[command]='fg=cyan,bold' 
-        ZSH_HIGHLIGHT_STYLES[alias]='fg=magenta,bold' 
-        ZSH_HIGHLIGHT_STYLES[builtin]='fg=cyan,bold' 
+        typeset -A ZSH_HIGHLIGHT_STYLES
+        ZSH_HIGHLIGHT_STYLES[command]='fg=cyan,bold'
+        ZSH_HIGHLIGHT_STYLES[alias]='fg=magenta,bold'
+        ZSH_HIGHLIGHT_STYLES[builtin]='fg=cyan,bold'
         ZSH_HIGHLIGHT_STYLES[function]='fg=blue,bold'
       '')
     ];
-    
+
     plugins = [
       {
         name = "powerlevel10k";
@@ -426,7 +428,7 @@ in
   };
 
   home.stateVersion = "24.11";
-  
+
   # --- CONFIGURACIÓN DEL CURSOR (MOUSE) ---
   home.pointerCursor = {
     gtk.enable = true;
