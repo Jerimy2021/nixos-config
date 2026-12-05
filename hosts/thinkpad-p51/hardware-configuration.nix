@@ -32,7 +32,7 @@
   };
 
   fileSystems."/data" = {
-    device = "/dev/disk/by-uuid/9d4b361f-2b66-401d-a507-0c7ccdc4aa9d";
+    device = "/dev/disk/by-uuid/9d4b361f-2b66-401d-a587-0c7ccdc4aa9d";
     fsType = "ext4";
   };
 
