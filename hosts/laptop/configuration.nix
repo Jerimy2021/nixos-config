@@ -17,6 +17,15 @@
     ];
   };
 
+  nixpkgs.overlays = [
+    (final: prev: {
+      claude-code = (import inputs.nixpkgs-claude {
+        system = prev.stdenv.hostPlatform.system;
+        config.allowUnfree = true;
+      }).claude-code;
+    })
+  ];
+
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.settings.auto-optimise-store = true;
   nix.gc = {

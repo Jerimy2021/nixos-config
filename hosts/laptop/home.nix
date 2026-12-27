@@ -130,6 +130,7 @@ in
     qalculate-gtk
     spotify
     discord
+    inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop-with-fhs
 
     # 7. DESARROLLO
     nodejs_22
