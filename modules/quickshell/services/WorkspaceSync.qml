@@ -72,8 +72,6 @@ Singleton {
         return root.transitionTypes[((id - 1) % n + n) % n];
     }
 
-    // Llamado por WallpaperPicker.qml. Reusa syncTo() en vez de disparar su
-    // propio Process para no duplicar la ruta de aplicar+cachear paleta.
     function setWallpaperForCurrent(path) {
         var id = Hypr.activeId;
         var copy = Object.assign({}, root.overrides);

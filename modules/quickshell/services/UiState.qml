@@ -10,7 +10,7 @@ Singleton {
 
     readonly property bool notifCenterOpen: openPanel === "notifCenter"
     readonly property bool powerMenuOpen: openPanel === "powerMenu"
-    readonly property bool wallpaperPickerOpen: openPanel === "wallpaperPicker"
+    readonly property bool launcherOpen: openPanel === "launcher"
     readonly property bool hdmiMenuOpen: openPanel === "hdmiMenu"
     readonly property bool networkMenuOpen: openPanel === "networkMenu"
     readonly property bool bluetoothMenuOpen: openPanel === "bluetoothMenu"
@@ -30,7 +30,14 @@ Singleton {
 
     function toggleNotifCenter() { toggle("notifCenter"); }
     function togglePowerMenu() { toggle("powerMenu"); }
-    function toggleWallpaperPicker() { toggle("wallpaperPicker"); }
+    function toggleLauncher(mode) {
+        if (root.launcherOpen && Launcher.mode === mode) {
+            root.closeAll();
+            return;
+        }
+        Launcher.open(mode);
+        openOnly("launcher");
+    }
     function toggleHdmiMenu() { toggle("hdmiMenu"); }
     function toggleNetworkMenu() { toggle("networkMenu"); }
     function toggleBluetoothMenu() { toggle("bluetoothMenu"); }
@@ -49,7 +56,8 @@ Singleton {
 
         function toggleNotifCenter(): void { root.toggleNotifCenter(); }
         function togglePowerMenu(): void { root.togglePowerMenu(); }
-        function toggleWallpaperPicker(): void { root.toggleWallpaperPicker(); }
+        function toggleLauncher(mode: string): void { root.toggleLauncher(mode); }
+        function randomWallpaper(): void { Launcher.randomWallpaper(); }
         function toggleHdmiMenu(): void { root.toggleHdmiMenu(); }
         function toggleNetworkMenu(): void { root.toggleNetworkMenu(); }
         function toggleBluetoothMenu(): void { root.toggleBluetoothMenu(); }

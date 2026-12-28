@@ -8,7 +8,7 @@ local mainMod = "SUPER"
 local terminal = "foot"
 local browser = "firefox"
 local fileManager = "nixfm" -- Hito 005 §6 (migración final): dolphin -> nixfm
-local menu = "rofi -show drun -theme ~/.config/rofi/rofi-border.rasi"
+local rofiMenu = "rofi -show drun -theme ~/.config/rofi/rofi-border.rasi"
 
 -- ==============================================================================
 -- 1. APLICACIONES PRINCIPALES Y MENÚS
@@ -16,14 +16,14 @@ local menu = "rofi -show drun -theme ~/.config/rofi/rofi-border.rasi"
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))             -- Terminal
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))                   -- Navegador Web
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))               -- Explorador de Archivos
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))                      -- Menú de Apps (Drun)
-hl.bind("CTRL + Tab", hl.dsp.exec_cmd("rofi -show window -theme ~/.config/rofi/glass-window.rasi")) -- Cambiar Ventanas
-hl.bind(mainMod .. " + CTRL + E", hl.dsp.exec_cmd("rofimoji"))         -- Menú de Emojis
-hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("rofi -show calc -modi calc -no-show-match -no-sort")) -- Calculadora
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher apps"))
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(rofiMenu))
+hl.bind("CTRL + Tab", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher ventanas"))
+hl.bind(mainMod .. " + CTRL + E", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher emoji"))
+hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher calc"))
 
--- Comandos complejos envueltos en [[ ... ]] para evitar problemas con comillas
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd([[cliphist list | rofi -dmenu -theme ~/.config/rofi/glass-window.rasi -p "󰅌  Portapapeles" | cliphist decode | wl-copy]]))
-hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd([[bash -c 'cat ~/.config/hypr/assets/atajos.txt | rofi -dmenu -i -markup-rows -theme ~/.config/rofi/cheatsheet.rasi -p "󰌌  Atajos"']]))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher clip"))
+hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher atajos"))
 
 -- ==============================================================================
 -- 2. GESTIÓN DE VENTANAS Y ESTADOS
@@ -98,7 +98,8 @@ hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))    -- Rue
 hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "m+1" }))         -- Siguiente workspace
 hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "m-1" })) -- Workspace anterior
 hl.bind(mainMod .. " + CTRL + down", hl.dsp.focus({ workspace = "empty" }))
-hl.bind(mainMod .. " + CTRL + U", hl.dsp.exec_cmd([==[bash -c 'sel=$(cat ~/.config/hypr/assets/quicklinks.txt | rofi -dmenu -i -theme ~/.config/rofi/cheatsheet.rasi -p "  Quicklinks"); [ -z "$sel" ] && exit 0; cmd=$(echo "$sel" | cut -d"|" -f2- | xargs); eval "$cmd"']==]))
+hl.bind(mainMod .. " + CTRL + U", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher enlaces"))
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher proyecto"))
 
 -- ==============================================================================
 -- 5. SISTEMA, MEDIOS Y HARDWARE
@@ -146,16 +147,8 @@ hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("quickshell ipc call uiState toggleNo
 -- futuro, no una tecla huérfana apuntando a nada).
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 
--- Fondos y Shaders
--- CTRL+W abría la GUI de waypaper para elegir wallpaper a mano — ahora
--- redundante con el picker de miniaturas (Hito 004 follow-up 3, ver
--- WallpaperPicker.qml), así que se repunta a abrirlo.
--- ALT+W (`waypaper --random`) SÍ se conserva: es una acción de un solo tecleo
--- para "sorpréndeme", y el picker nuevo solo soporta selección deliberada
--- por click — no hay equivalente de un tecleo para eso hoy. No es un
--- descuido, es la razón documentada que pide el brief.
-hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("waypaper --random"))
-hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("quickshell ipc call uiState toggleWallpaperPicker"))
+hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("quickshell ipc call uiState randomWallpaper"))
+hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher wallpaper"))
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("hyprshade toggle blue-light-filter"))
 
 -- Modo Juego

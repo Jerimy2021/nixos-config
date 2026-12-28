@@ -22,7 +22,7 @@ anteriores ya están construidos y superados por el shell actual.
 
 - [x] Fase 1: correcciones previas (energía, Bluetooth, icono de SSH, atajos)
 - [x] Fase 2: centro de notificaciones (07)
-- [ ] Fase 3: launcher (06)
+- [x] Fase 3: launcher (06)
 - [ ] Fase 4: agenda del día (05A)
 
 ## 3. Fase 1 — Correcciones
@@ -61,3 +61,26 @@ anteriores ya están construidos y superados por el shell actual.
 - **Diferencias con el mockup:** No molestar conserva las duraciones que ya existían, y el
   margen inferior es mayor para que su curva no toque la del marco.
 - **Atajos:** `SUPER+ALT+←/→` cambia de pestaña dentro de un grupo de ventanas.
+
+## 5. Fase 3 — Launcher
+
+- **Piezas:** `services/Launcher.qml` (modos, búsqueda y acciones) y
+  `modules/quickshell/modules/launcher/` (`LauncherPanel`, `LauncherList`,
+  `LauncherWallpapers`, `LauncherEmojis`, `LauncherCalc`).
+- **Modos:** sin prefijo busca apps; `>wallpaper`, `>proyecto`, `>clip`, `>ventanas`,
+  `>atajos`, `>emoji` y `>enlaces`; `=` calcula. Cada uno se abre también por IPC con
+  `quickshell ipc call uiState toggleLauncher <modo>`.
+- **Orden de las apps:** coincidencia del nombre y número de usos, guardado en el estado
+  de QuickShell (`launcher.json`).
+- **Calculadora:** `qalc`. Se traducen la coma decimal, «% de» y «a» en conversiones
+  (`5 km a m`). Al aceptar una coma decimal, los argumentos de función van con `;`.
+- **Emojis:** `emojis.nix` genera `emojis.json` al compilar, con los nombres en español de
+  Unicode CLDR. Se omiten las variantes de tono de piel. Al elegir uno se escribe con
+  `wtype`; si falla, se copia.
+- **Fondos:** reemplaza a `WallpaperPicker`. El acento del launcher anticipa el color del
+  fondo seleccionado. `SUPER+ALT+W` usa `randomWallpaper` en vez de `waypaper --random`,
+  que cambiaba la imagen sin actualizar la paleta.
+- **Rofi** sigue instalado como respaldo en `SUPER+SHIFT+D`, y `sidepad-toggle` aún lo
+  usa. Se retira cuando el launcher esté confirmado en uso real.
+- **Opciones** en `modules/home/desktop/quickshell.nix`: `launcher.width` y
+  `launcher.rows`.

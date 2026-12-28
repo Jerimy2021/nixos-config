@@ -16,6 +16,7 @@
     hyprshade
     imv
     libnotify
+    libqalculate
     matugen
     nerd-fonts.jetbrains-mono
     networkmanagerapplet

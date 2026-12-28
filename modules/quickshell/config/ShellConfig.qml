@@ -25,6 +25,8 @@ Singleton {
     property int toastWidth: 360
     property int toastTimeout: 6000
     property bool notifHandle: true
+    property int launcherWidth: 600
+    property int launcherRows: 6
 
     function applyFrom(json) {
         if (json.border) {
@@ -51,6 +53,10 @@ Singleton {
             if (json.notifications.toastWidth !== undefined) root.toastWidth = json.notifications.toastWidth;
             if (json.notifications.toastTimeout !== undefined) root.toastTimeout = json.notifications.toastTimeout;
             if (json.notifications.handle !== undefined) root.notifHandle = json.notifications.handle;
+        }
+        if (json.launcher) {
+            if (json.launcher.width !== undefined) root.launcherWidth = json.launcher.width;
+            if (json.launcher.rows !== undefined) root.launcherRows = json.launcher.rows;
         }
         if (json.polkit) {
             if (json.polkit.width !== undefined) root.polkitWidth = json.polkit.width;

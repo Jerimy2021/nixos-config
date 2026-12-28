@@ -1,5 +1,6 @@
 <b><span foreground="#89dceb">SUPER + ENTER</span></b>   Abrir Terminal
 <b><span foreground="#89dceb">SUPER + D</span></b>   Menú de Aplicaciones
+<b><span foreground="#89dceb">SUPER + SHIFT + D</span></b>   Menú de Aplicaciones (rofi)
 <b><span foreground="#89dceb">SUPER + B</span></b>   Navegador Web
 <b><span foreground="#89dceb">SUPER + E</span></b>   Explorador de Archivos
 <b><span foreground="#a6e3a1">SUPER + Q</span></b>   Cerrar Ventana
@@ -25,7 +26,10 @@
 <b><span foreground="#89dceb">SUPER + N</span></b>   Notificaciones
 <b><span foreground="#89dceb">SUPER + CTRL + E</span></b>   Selector de Emojis
 <b><span foreground="#89dceb">SUPER + CTRL + C</span></b>   Calculadora Rápida
+<b><span foreground="#89dceb">SUPER + CTRL + P</span></b>   Abrir Proyecto
+<b><span foreground="#89dceb">SUPER + CTRL + U</span></b>   Enlaces Rápidos
 <b><span foreground="#89dceb">SUPER + CTRL + K</span></b>   Este Cheatsheet
+<b><span foreground="#f9e2af">SUPER + CTRL + W</span></b>   Elegir Fondo
 <b><span foreground="#f9e2af">SUPER + ALT + W</span></b>   Fondo Aleatorio
 <b><span foreground="#f9e2af">SUPER + ALT + G</span></b>   Modo Juego
 <b><span foreground="#f9e2af">SUPER + ALT + F</span></b>   Captura Completa

@@ -38,7 +38,13 @@ let
       toastTimeout = 6000;
       handle = true;
     };
+    launcher = {
+      width = 600;
+      rows = 6;
+    };
   };
+
+  emojis = pkgs.callPackage ./emojis.nix { };
 
   quickshellModule = pkgs.runCommand "quickshell-module" { } ''
     mkdir -p $out
@@ -46,6 +52,7 @@ let
     chmod -R u+w $out
     mkdir -p $out/config
     cp ${pkgs.writeText "shell-config.json" (builtins.toJSON shellConfig)} $out/config/shell-config.json
+    cp ${emojis} $out/config/emojis.json
   '';
 in
 {
