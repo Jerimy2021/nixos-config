@@ -37,7 +37,10 @@ Variants {
 
         onShownChanged: {
             if (shown) panel.forceActiveFocus();
-            else hideDelay.restart();
+            else {
+                weather.close();
+                hideDelay.restart();
+            }
         }
 
         Timer {
@@ -121,37 +124,12 @@ Variants {
                         }
                     }
 
-                    Rectangle {
+                    AgendaWeather {
+                        id: weather
                         anchors.right: parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: Weather.available
-                        width: weather.implicitWidth + 20
-                        height: 30
-                        radius: height / 2
-                        color: Theme.surfaceHover
-
-                        Row {
-                            id: weather
-                            anchors.centerIn: parent
-                            spacing: 6
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Weather.icon
-                                color: Theme.activeAccent
-                                font.family: Theme.fontIcons
-                                font.pixelSize: 18
-                            }
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Weather.temperature + "° · " + ShellConfig.weatherPlace
-                                color: Theme.textPrimary
-                                font.family: Theme.fontUI
-                                font.pixelSize: 12
-                            }
-                        }
+                        onClosed: panel.forceActiveFocus()
                     }
                 }
 

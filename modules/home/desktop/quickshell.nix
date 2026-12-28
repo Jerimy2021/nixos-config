@@ -50,6 +50,7 @@ let
       reminder = 10;
     };
     weather = {
+      auto = true;
       place = "Lima";
       latitude = -12.05;
       longitude = -77.04;

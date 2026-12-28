@@ -98,8 +98,12 @@ anteriores ya están construidos y superados por el shell actual.
 - **Enlaces de reunión:** solo se reconocen direcciones `https` de Meet, Zoom y Teams, para
   que una invitación ajena no pueda abrir otra página desde «Unirse».
 - **Posponer:** la agenda no modifica el calendario. Mueve 10 minutos el recordatorio local.
-- **Clima:** Open-Meteo, sin clave. Recibe las coordenadas de la ciudad escritas en la
-  configuración. Con `weather.place = ""` no se consulta.
+- **Clima:** Open-Meteo, sin clave. La ciudad se detecta con GeoJS a partir de la IP
+  pública al iniciar, cada 30 minutos y al abrir la agenda. Un clic en el clima permite
+  escribir otra ciudad, que queda fija; dejarlo vacío vuelve al modo automático. La última
+  ciudad se guarda en el estado de QuickShell (`weather.json`). `weather.place` y sus
+  coordenadas son el respaldo si nunca se pudo detectar. Con `weather.auto = false` no se
+  consulta GeoJS, y con `weather.place = ""` no hay clima.
 - **Luz nocturna:** antes había dos mecanismos, `wlsunset` por horario y `hyprshade` en
   `SUPER+SHIFT+H`, que podían sumarse. `NightLight` maneja ambos usos con `wlsunset`. El
   cambio manual dura hasta el siguiente cambio de horario. Se pierde la transición gradual.
