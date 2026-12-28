@@ -1,3 +1,6 @@
 {
-  imports = [ ./zsh.nix ];
+  imports = [
+    ./starship.nix
+    ./zsh.nix
+  ];
 }

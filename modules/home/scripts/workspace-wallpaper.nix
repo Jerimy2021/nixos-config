@@ -5,6 +5,7 @@ pkgs.writeShellScriptBin "workspace-wallpaper" ''
   MATUGEN=${pkgs.matugen}/bin/matugen
   JQ=${pkgs.jq}/bin/jq
   FLOCK=${pkgs.util-linux}/bin/flock
+  PROMPT_PALETTE=${import ./prompt-palette.nix { inherit pkgs; }}/bin/prompt-palette
   MKTEMP=${pkgs.coreutils}/bin/mktemp
   WALLPAPER="$1"
   TRANSITION_TYPE="''${2:-wipe}"
@@ -23,6 +24,8 @@ pkgs.writeShellScriptBin "workspace-wallpaper" ''
       --transition-pos 0.5,0.5 \
       --transition-duration 0.65 \
       --transition-fps 60
+
+  "$PROMPT_PALETTE" "$WALLPAPER" >/dev/null 2>&1 &
 
   NEED_ACCENT=1
   "$JQ" -e --arg w "$WALLPAPER" 'has($w)' "$PALETTE_FILE" >/dev/null 2>&1 && NEED_ACCENT=0

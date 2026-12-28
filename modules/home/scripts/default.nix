@@ -26,6 +26,7 @@ in
       (import ./hypr-gamemode.nix { inherit pkgs; })
       (import ./nixfm-fileops.nix { inherit pkgs; })
       (import ./nm-applet-ctl.nix { inherit pkgs; })
+      (import ./prompt-palette.nix { inherit pkgs; })
       (import ./set-wallpaper.nix { inherit pkgs; })
       (import ./sidepad-toggle.nix { inherit pkgs; })
       (import ./system-stats.nix { inherit pkgs; })

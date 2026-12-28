@@ -19,7 +19,7 @@ Configuración personal de escritorio, 100% declarativa, gestionada con **Nix Fl
 | Theming dinámico | `matugen` (paleta derivada del wallpaper activo, por workspace) |
 | Wallpapers | `swww`/`awww` con transiciones distintas por workspace |
 | Terminal | `foot` |
-| Shell interactivo | Zsh + Powerlevel10k |
+| Shell interactivo | Zsh + Starship (paleta derivada del wallpaper) |
 | Editor | Neovim (flake input externo, `nvim-config`) |
 | Explorador de archivos | Dolphin (Qt/KDE) + Kvantum, tema propio |
 | Launcher / menús | `rofi` |
@@ -30,12 +30,14 @@ Configuración personal de escritorio, 100% declarativa, gestionada con **Nix Fl
 ```
 ~/system/nixos/
 ├── flake.nix                          # Inputs, outputs, hosts
-├── hosts/laptop/
-│   ├── configuration.nix              # Sistema (root)
-│   ├── home.nix                       # Usuario (Home Manager)
-│   ├── scripts.nix                    # Scripts declarativos (writeShellScriptBin)
+├── hosts/<equipo>/                   # laptop, thinkpad-p51: solo lo propio de cada uno
+│   ├── configuration.nix              # Hostname, NVIDIA, stateVersion
+│   ├── home.nix                       # Panel y extras del usuario
 │   └── hardware-configuration.nix     # Auto-generado — NO portar entre máquinas
 └── modules/
+    ├── nixos/                         # Sistema común (root)
+    ├── home/                          # Usuario común: packages, shell, programs, desktop, scripts
+    ├── claude-desktop/                # Claude Desktop oficial: versión fijada y update.sh
     ├── hyprland/
     │   ├── core/                      # env, monitors, inputs, keybinds, window-rules, behavior
     │   ├── themes/                    # Presets de tema (activo: cyberdream)

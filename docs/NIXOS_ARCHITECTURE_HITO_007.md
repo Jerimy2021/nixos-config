@@ -15,12 +15,12 @@ Cada cambio había que hacerlo dos veces.
 ```
 hosts/<host>/
   configuration.nix           hostname, NVIDIA y stateVersion
-  home.nix                    prompt, extras y display.panelMode
+  home.nix                    extras y display.panelMode
   hardware-configuration.nix  generado
 modules/nixos/                sistema común a todos los hosts
 modules/home/
   packages/                   listas de paquetes por tema
-  shell/                      zsh y prompts (starship, powerlevel10k)
+  shell/                      zsh y prompt (starship)
   programs/                   foot, git, neovim, rofi, direnv, ssh
   desktop/                    gtk, kde, hyprland, quickshell, asociaciones de archivos
   scripts/                    un archivo por script
@@ -33,7 +33,7 @@ configuración cruda que `modules/home` enlaza.
 
 - Un ajuste común va en `modules/`; en `hosts/` solo entra lo que cambia por equipo.
 - Lo que no usan todos los hosts no se importa en `default.nix`: lo importa el host
-  (`programs/ssh.nix`, `shell/starship.nix`, `shell/powerlevel10k.nix`).
+  (`programs/ssh.nix`).
 - El nombre del host sale de `networking.hostName` mediante `osConfig`.
 - Los overlays van en `modules/nixos/overlays.nix`: con `useGlobalPkgs = true`,
   Home Manager usa el `pkgs` del sistema.
@@ -97,3 +97,20 @@ El texto original completo se conserva en el commit `dd6d5d5`.
   servían.
 - Entre discos distintos sale con código 2 en vez de borrar definitivamente.
 - La ruta se codifica con `@uri` de jq para no añadir otra dependencia.
+
+## 6. Prompt "Islas"
+
+Diseño B de Claude Design, en `modules/home/shell/starship.nix`, igual en todos los
+hosts. Sustituye al powerline anterior de la ThinkPad y a Powerlevel10k en la laptop,
+que además dependía de un `~/.p10k.zsh` sin gestionar.
+
+- `prompt-palette <wallpaper>` genera `~/.cache/prompt/starship.toml` con la paleta del
+  wallpaper. Lo llama `workspace-wallpaper` en segundo plano. La paleta se calcula una
+  vez por imagen y queda en `~/.cache/prompt/palettes.json`.
+- No se usa una plantilla de matugen, como proponía el diseño, porque
+  `workspace-wallpaper` ejecuta matugen con `--dry-run` y las plantillas no se escriben.
+- Con cambios rápidos de workspace gana el último wallpaper pedido.
+- Mientras no haya paleta se usan los colores fijos de `palettes.base`.
+- Los glifos se escriben por código para que no se pierdan al copiar.
+- Usuario y host solo aparecen por SSH o como root. La hora se quitó porque ya está en
+  la barra.
