@@ -11,17 +11,35 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property var wallpapers: [
-        "/home/jerimy/Pictures/Wallpapers/default.jpg",
-        "/home/jerimy/Pictures/Wallpapers/mountain.jpg",
-        "/home/jerimy/Pictures/Wallpapers/kaneki.png",
-        "/home/jerimy/Pictures/Wallpapers/tokyo-ghoul.png",
-        "/home/jerimy/Pictures/Wallpapers/orange-mountain.jpg",
-        "/home/jerimy/Pictures/Wallpapers/kaneki2.png",
-        "/home/jerimy/Pictures/Wallpapers/tokyoGoulRe.png",
-        "/home/jerimy/Pictures/Wallpapers/kaneki3.png",
-        "/home/jerimy/Pictures/Wallpapers/Nocturne-of-Steel-and-Glass.jpg"
-    ]
+    readonly property var wallpapers: {
+        try {
+            return JSON.parse(catalog.text()).map(w => w.origen);
+        } catch (e) {
+            return [];
+        }
+    }
+
+    onWallpapersChanged: {
+        if (root.lastId === -1 || root.randomAssignments[root.lastId] || root.overrides[root.lastId]) return;
+        root.lastId = -1;
+        root.syncTo(Hypr.activeId);
+    }
+
+    FileView {
+        id: catalog
+        path: "/var/lib/atmosfera/fondos/catalogo.json"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+        printErrors: false
+    }
+
+    FileView {
+        id: loginWallpaper
+        path: "/var/lib/atmosfera/estado/imagen"
+        blockLoading: true
+        printErrors: false
+    }
 
     property int lastId: -1
 
@@ -49,7 +67,10 @@ Singleton {
     function wallpaperFor(id) {
         if (root.overrides[id]) return root.overrides[id];
         if (root.randomAssignments[id]) return root.randomAssignments[id];
-        var pick = root.wallpapers[Math.floor(Math.random() * root.wallpapers.length)];
+        if (root.wallpapers.length === 0) return "";
+        var first = Object.keys(root.randomAssignments).length === 0;
+        var login = loginWallpaper.text().trim();
+        var pick = first && root.wallpapers.indexOf(login) !== -1 ? login : root.wallpapers[Math.floor(Math.random() * root.wallpapers.length)];
         var copy = Object.assign({}, root.randomAssignments);
         copy[id] = pick;
         root.randomAssignments = copy;

@@ -28,5 +28,4 @@ hl.on("hyprland.start", function()
   -- ~/.config/quickshell/shell.qml (enlazada por home.nix a
   -- modules/quickshell/), tal como se probó en vivo durante el Hito 004.
   hl.exec_cmd("qs")
-  hl.exec_cmd("waypaper --random")
 end)

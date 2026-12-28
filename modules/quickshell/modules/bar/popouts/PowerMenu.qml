@@ -181,7 +181,7 @@ Variants {
             }
         }
 
-        Process { id: lockProc; command: ["hyprlock"] }
+        Process { id: lockProc; command: ["atmosfera-bloqueo"] }
         Process { id: suspendProc; command: ["systemctl", "suspend"] }
         Process { id: logoutProc; command: ["hyprctl", "dispatch", "hl.dsp.exit()"] }
         Process { id: rebootProc; command: ["systemctl", "reboot"] }

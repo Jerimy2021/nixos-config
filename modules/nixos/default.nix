@@ -5,6 +5,7 @@
     ./desktop.nix
     ./firmware.nix
     ./gaming.nix
+    ./greeter.nix
     ./keyring.nix
     ./locale.nix
     ./network.nix

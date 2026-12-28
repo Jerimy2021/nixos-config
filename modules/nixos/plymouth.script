@@ -1,0 +1,41 @@
+Window.SetBackgroundTopColor(0.051, 0.051, 0.086);
+Window.SetBackgroundBottomColor(0.051, 0.051, 0.086);
+
+center_x = Window.GetX() + Window.GetWidth() / 2;
+center_y = Window.GetY() + Window.GetHeight() / 2;
+
+fun place(image, y, z) {
+    sprite = Sprite(image);
+    sprite.SetPosition(Math.Int(center_x - image.GetWidth() / 2), Math.Int(y - image.GetHeight() / 2), z);
+    return sprite;
+}
+
+halo = place(Image("halo.png"), center_y - 30, 1);
+logo = place(Image("logo.png"), center_y - 30, 2);
+rail_image = Image("riel.png");
+rail = place(rail_image, center_y + 130, 3);
+bar_image = Image("avance.png");
+bar = Sprite();
+bar.SetPosition(Math.Int(center_x - rail_image.GetWidth() / 2), Math.Int(center_y + 130 - rail_image.GetHeight() / 2), 4);
+
+frame = 0;
+shown = 0;
+goal = 0;
+
+fun refresh_callback() {
+    frame++;
+    fade = Math.Min(1, frame / 30);
+    logo.SetOpacity(fade);
+    rail.SetOpacity(fade);
+    bar.SetOpacity(fade);
+    halo.SetOpacity(fade * (0.55 + 0.35 * Math.Sin(frame / 32)));
+    shown = shown + (goal - shown) * 0.06;
+    width = Math.Int(bar_image.GetWidth() * shown);
+    if (width >= 1) bar.SetImage(bar_image.Crop(0, 0, width, bar_image.GetHeight()));
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun progress_callback(duration, progress) {
+    if (progress > goal) goal = Math.Min(1, progress);
+}
+Plymouth.SetBootProgressFunction(progress_callback);

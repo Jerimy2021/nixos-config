@@ -17,6 +17,7 @@ hl.config({
   misc = {
     disable_hyprland_logo = true,      -- Adiós al logo de anime al arrancar
     disable_splash_rendering = true,   -- Adiós a los textos de advertencia rojos
+    allow_session_lock_restore = true,
     initial_workspace_tracking = 1,
     
     vrr = 1,                           -- Variable Refresh Rate: Activa Freesync/G-Sync

@@ -107,9 +107,9 @@ hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("quickshell ipc call uiState t
 -- Banderas clave: { locked = true } permite usar el botón en la pantalla de bloqueo.
 -- { repeating = true } permite dejar el botón pulsado.
 
-hl.bind("XF86ScreenSaver", hl.dsp.exec_cmd("hyprlock"), { locked = true })
+hl.bind("XF86ScreenSaver", hl.dsp.exec_cmd("atmosfera-bloqueo"), { locked = true })
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("quickshell ipc call uiState togglePowerMenu"), { locked = true })
-hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("atmosfera-bloqueo"))
 hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd("quickshell ipc call uiState togglePowerMenu"))
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Q", hl.dsp.exit())
 
