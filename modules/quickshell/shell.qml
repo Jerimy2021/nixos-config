@@ -6,6 +6,7 @@ import qs.modules.frame
 import qs.modules.bar
 import qs.modules.topTabs
 import qs.modules.launcher
+import qs.modules.agenda
 import qs.modules.notifications
 import qs.modules.hdmi
 import qs.modules.polkit
@@ -27,6 +28,10 @@ ShellRoot {
     ActiveWindowTab {}
     CloudCorner {}
     LauncherPanel {}
+    LazyLoader {
+        active: ShellConfig.moduleAgenda
+        AgendaPanel {}
+    }
     NotificationPopups {}
     NotificationCenter {}
     NotificationHandle {}
@@ -48,6 +53,9 @@ ShellRoot {
     // el arranque, para que el hook de wallpaper+acento por workspace
     // quede activo sin depender de que algún widget lo use.
     QtObject {
-        Component.onCompleted: WorkspaceSync.syncTo(Hypr.activeId)
+        Component.onCompleted: {
+            WorkspaceSync.syncTo(Hypr.activeId);
+            NightLight.check();
+        }
     }
 }

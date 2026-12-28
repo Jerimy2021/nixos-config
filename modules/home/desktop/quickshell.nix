@@ -27,6 +27,7 @@ let
       cloud = true;
       ssh = true;
       polkit = true;
+      agenda = true;
     };
     polkit = {
       width = 380;
@@ -41,6 +42,22 @@ let
     launcher = {
       width = 600;
       rows = 6;
+    };
+    agenda = {
+      width = 520;
+      rows = 5;
+      refresh = 10;
+      reminder = 10;
+    };
+    weather = {
+      place = "Lima";
+      latitude = -12.05;
+      longitude = -77.04;
+    };
+    nightLight = {
+      from = 19;
+      to = 9;
+      temperature = 4000;
     };
   };
 

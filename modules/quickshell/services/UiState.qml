@@ -11,6 +11,7 @@ Singleton {
     readonly property bool notifCenterOpen: openPanel === "notifCenter"
     readonly property bool powerMenuOpen: openPanel === "powerMenu"
     readonly property bool launcherOpen: openPanel === "launcher"
+    readonly property bool agendaOpen: openPanel === "agenda"
     readonly property bool hdmiMenuOpen: openPanel === "hdmiMenu"
     readonly property bool networkMenuOpen: openPanel === "networkMenu"
     readonly property bool bluetoothMenuOpen: openPanel === "bluetoothMenu"
@@ -30,6 +31,7 @@ Singleton {
 
     function toggleNotifCenter() { toggle("notifCenter"); }
     function togglePowerMenu() { toggle("powerMenu"); }
+    function toggleAgenda() { toggle("agenda"); }
     function toggleLauncher(mode) {
         if (root.launcherOpen && Launcher.mode === mode) {
             root.closeAll();
@@ -57,6 +59,9 @@ Singleton {
         function toggleNotifCenter(): void { root.toggleNotifCenter(); }
         function togglePowerMenu(): void { root.togglePowerMenu(); }
         function toggleLauncher(mode: string): void { root.toggleLauncher(mode); }
+        function toggleAgenda(): void { root.toggleAgenda(); }
+        function toggleNightLight(): void { NightLight.toggle(); }
+        function toggleCaffeine(): void { Caffeine.toggle(); }
         function randomWallpaper(): void { Launcher.randomWallpaper(); }
         function toggleHdmiMenu(): void { root.toggleHdmiMenu(); }
         function toggleNetworkMenu(): void { root.toggleNetworkMenu(); }

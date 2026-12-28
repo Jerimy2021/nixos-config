@@ -23,7 +23,7 @@ anteriores ya están construidos y superados por el shell actual.
 - [x] Fase 1: correcciones previas (energía, Bluetooth, icono de SSH, atajos)
 - [x] Fase 2: centro de notificaciones (07)
 - [x] Fase 3: launcher (06)
-- [ ] Fase 4: agenda del día (05A)
+- [x] Fase 4: agenda del día (05A)
 
 ## 3. Fase 1 — Correcciones
 
@@ -84,3 +84,25 @@ anteriores ya están construidos y superados por el shell actual.
   usa. Se retira cuando el launcher esté confirmado en uso real.
 - **Opciones** en `modules/home/desktop/quickshell.nix`: `launcher.width` y
   `launcher.rows`.
+
+## 6. Fase 4 — Agenda del día
+
+- **Piezas:** `services/Agenda.qml`, `Weather.qml`, `NightLight.qml` y `Caffeine.qml`;
+  `modules/quickshell/modules/agenda/`; y `agenda-control` en `modules/home/scripts/`.
+  Se abre con un clic en la pestaña superior o con `SUPER+A`.
+- **Google Calendar:** se lee la dirección secreta en formato iCal. Es de solo lectura y no
+  necesita un proyecto de Google Cloud ni un token. `agenda-control add` la guarda en
+  `~/.config/agenda/calendars` con permisos 600; nunca va al repositorio. Admite varias.
+- **Sin conexión:** se usa la última copia, en `~/.cache/agenda`, y el panel lo indica.
+- **Eventos omitidos:** los cancelados y los rechazados por la cuenta dueña del calendario.
+- **Enlaces de reunión:** solo se reconocen direcciones `https` de Meet, Zoom y Teams, para
+  que una invitación ajena no pueda abrir otra página desde «Unirse».
+- **Posponer:** la agenda no modifica el calendario. Mueve 10 minutos el recordatorio local.
+- **Clima:** Open-Meteo, sin clave. Recibe las coordenadas de la ciudad escritas en la
+  configuración. Con `weather.place = ""` no se consulta.
+- **Luz nocturna:** antes había dos mecanismos, `wlsunset` por horario y `hyprshade` en
+  `SUPER+SHIFT+H`, que podían sumarse. `NightLight` maneja ambos usos con `wlsunset`. El
+  cambio manual dura hasta el siguiente cambio de horario. Se pierde la transición gradual.
+- **Cafeína:** bloqueo `idle` de `systemd-inhibit`, que `hypridle` respeta. No impide
+  suspender a mano ni al cerrar la tapa.
+- **Opciones** en `modules/home/desktop/quickshell.nix`: `agenda`, `weather` y `nightLight`.

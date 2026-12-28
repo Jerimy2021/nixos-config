@@ -46,6 +46,17 @@ Variants {
             bottomRightRadius: win.pr
             color: Theme.surface
             Behavior on color { ColorAnimation { duration: Theme.durSlow } }
+            opacity: UiState.agendaOpen ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
+
+            MouseArea {
+                id: tabArea
+                anchors.fill: parent
+                hoverEnabled: true
+                enabled: ShellConfig.moduleAgenda
+                cursorShape: Qt.PointingHandCursor
+                onClicked: UiState.toggleAgenda()
+            }
 
             Row {
                 id: row
@@ -83,6 +94,7 @@ Variants {
             y: win.b
             size: win.pr
             fillColor: Theme.surface
+            opacity: card.opacity
             corner: "bl"
         }
         ConcaveCorner {
@@ -90,6 +102,7 @@ Variants {
             y: win.b
             size: win.pr
             fillColor: Theme.surface
+            opacity: card.opacity
             corner: "br"
         }
 

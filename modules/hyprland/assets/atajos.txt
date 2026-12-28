@@ -24,6 +24,7 @@
 <b><span foreground="#89dceb">SUPER + SHIFT + W</span></b>   Wi-Fi y Acceso SSH
 <b><span foreground="#89dceb">SUPER + SHIFT + B</span></b>   Bluetooth
 <b><span foreground="#89dceb">SUPER + N</span></b>   Notificaciones
+<b><span foreground="#89dceb">SUPER + A</span></b>   Agenda del Día
 <b><span foreground="#89dceb">SUPER + CTRL + E</span></b>   Selector de Emojis
 <b><span foreground="#89dceb">SUPER + CTRL + C</span></b>   Calculadora Rápida
 <b><span foreground="#89dceb">SUPER + CTRL + P</span></b>   Abrir Proyecto

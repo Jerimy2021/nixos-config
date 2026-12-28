@@ -139,6 +139,7 @@ hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd([[bash -c 'pkill quickshell; s
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("quickshell ipc call uiState toggleBluetoothMenu"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("quickshell ipc call uiState toggleNetworkMenu"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("quickshell ipc call uiState toggleNotifCenter"))
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("quickshell ipc call uiState toggleAgenda"))
 -- CTRL+T (themeswitcher.sh de waybar) se elimina sin reemplazo: ese script
 -- rotaba entre carpetas de temas .css estáticos, algo que no tiene
 -- equivalente directo en QuickShell (el theming vivo por Theme.qml/Palette
@@ -149,7 +150,7 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("quickshell ipc call uiState randomWallpaper"))
 hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("quickshell ipc call uiState toggleLauncher wallpaper"))
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("hyprshade toggle blue-light-filter"))
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.exec_cmd("quickshell ipc call uiState toggleNightLight"))
 
 -- Modo Juego
 hl.bind(mainMod .. " + ALT + G", hl.dsp.exec_cmd("hypr-gamemode"))

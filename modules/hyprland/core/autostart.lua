@@ -19,10 +19,9 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("wl-paste --type text --watch cliphist store")
   hl.exec_cmd("wl-paste --type image --watch cliphist store")
 
-  -- 6. APPLETS DEL SISTEMA (Red, Bluetooth y Luz Nocturna)
+  -- 6. APPLETS DEL SISTEMA (Red y Bluetooth)
   hl.exec_cmd("nm-applet --indicator")
   hl.exec_cmd("blueman-applet")
-  hl.exec_cmd("wlsunset -S 9:00 -s 19:00")
 
   -- 7. SHELL Y WALLPAPERS (Hito 004: QuickShell reemplaza waybar + swaync)
   -- `qs` sin argumentos carga la config por defecto en

@@ -18,6 +18,7 @@ in
   config = {
     home.packages = [
       battery-notify
+      (import ./agenda-control.nix { inherit pkgs; })
       (import ./app-toggle.nix { inherit pkgs; })
       (import ./hdmi-control.nix {
         inherit pkgs;
