@@ -21,6 +21,10 @@ Singleton {
     property bool modulePolkit: true
     property int polkitWidth: 380
     property real polkitDim: 0.45
+    property int notifWidth: 390
+    property int toastWidth: 360
+    property int toastTimeout: 6000
+    property bool notifHandle: true
 
     function applyFrom(json) {
         if (json.border) {
@@ -41,6 +45,12 @@ Singleton {
             if (json.modules.cloud !== undefined) root.moduleCloud = json.modules.cloud;
             if (json.modules.ssh !== undefined) root.moduleSsh = json.modules.ssh;
             if (json.modules.polkit !== undefined) root.modulePolkit = json.modules.polkit;
+        }
+        if (json.notifications) {
+            if (json.notifications.width !== undefined) root.notifWidth = json.notifications.width;
+            if (json.notifications.toastWidth !== undefined) root.toastWidth = json.notifications.toastWidth;
+            if (json.notifications.toastTimeout !== undefined) root.toastTimeout = json.notifications.toastTimeout;
+            if (json.notifications.handle !== undefined) root.notifHandle = json.notifications.handle;
         }
         if (json.polkit) {
             if (json.polkit.width !== undefined) root.polkitWidth = json.polkit.width;

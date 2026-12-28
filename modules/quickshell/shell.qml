@@ -29,6 +29,7 @@ ShellRoot {
     WallpaperPickerPopup {}
     NotificationPopups {}
     NotificationCenter {}
+    NotificationHandle {}
     PowerMenu {}
     HdmiMenu {}
     LazyLoader {

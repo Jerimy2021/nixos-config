@@ -1,23 +1,9 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
+import qs.config
 import qs.services
-import qs.modules.notifications
 
-// Popup de notificación — Hito 004 follow-up 6 (ver
-// NIXOS_SHELL_VIDEO_ANALYSIS.md §7.2): antes esto apilaba una tarjeta por
-// notificación activa (Column + Repeater sobre NotifServer.popups
-// completo). Decisión explícita: una sola tarjeta visible a la vez — si
-// llega una notificación nueva mientras hay una visible, la reemplaza con
-// crossfade (la vieja se desvanece mientras la nueva aparece), sin cola ni
-// conteo de pendientes. Sin precedente directo en caelestia-dots/shell (que
-// apila en un ListView) — diseño propio sobre NotificationCard.qml, que sí
-// reusa gestos adaptados de esa fuente (ver ese archivo).
-//
-// Mecanismo: dos slots (A/B) que se turnan como "frente" cada vez que
-// cambia la última notificación de NotifServer.popups — el que pasa a
-// frente sube a opacity 1, el que estaba de frente baja a 0. Cada slot
-// recuerda su propia notificación (aNotif/bNotif) para no reaccionar al
-// contenido del otro mientras está invisible.
 Variants {
     model: Quickshell.screens
 
@@ -26,64 +12,164 @@ Variants {
         required property var modelData
         screen: modelData
 
-        readonly property var latest: NotifServer.popups.length > 0 ? NotifServer.popups[NotifServer.popups.length - 1] : null
-
-        property var aNotif: null
-        property var bNotif: null
-        property bool aFront: false
-
-        function showLatest() {
-            if (win.aFront) {
-                win.bNotif = win.latest;
-                win.aFront = false;
-            } else {
-                win.aNotif = win.latest;
-                win.aFront = true;
-            }
-        }
-
-        onLatestChanged: if (latest) win.showLatest()
+        readonly property bool shown: NotifServer.toastShown && !UiState.notifCenterOpen
+        readonly property var toast: NotifServer.toast
+        readonly property var actions: toast ? NotifServer.visibleActions(toast.source) : []
+        readonly property int b: ShellConfig.borderThickness
 
         anchors {
             top: true
             right: true
         }
-        margins {
-            top: 44
-            right: 10
-        }
-        implicitWidth: 320
-        implicitHeight: Math.max(cardA.item ? cardA.item.implicitHeight : 0, cardB.item ? cardB.item.implicitHeight : 0)
+        implicitWidth: ShellConfig.toastWidth + 20
+        implicitHeight: panel.y + panel.height + panel.pr
         color: "transparent"
-        // Oculto mientras el centro de notificaciones está abierto: ambos
-        // paneles anclan al mismo top-right, y si ya estás viendo el
-        // historial no hace falta un toast duplicado encima.
-        visible: (latest !== null) && !UiState.notifCenterOpen
+        visible: shown || hideDelay.running
         exclusiveZone: 0
+        WlrLayershell.exclusionMode: ExclusionMode.Ignore
 
-        Loader {
-            id: cardA
-            active: win.aNotif !== null
-            opacity: win.aFront ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
+        onShownChanged: if (!shown) hideDelay.restart()
 
-            sourceComponent: NotificationCard {
-                notification: win.aNotif
-                width: win.implicitWidth
-                onDismiss: NotifServer.dismissPopup(win.aNotif)
-            }
+        Timer {
+            id: hideDelay
+            interval: Theme.durMed + 30
         }
 
-        Loader {
-            id: cardB
-            active: win.bNotif !== null
-            opacity: win.aFront ? 0 : 1
-            Behavior on opacity { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
+        mask: Region { item: panel }
 
-            sourceComponent: NotificationCard {
-                notification: win.bNotif
-                width: win.implicitWidth
-                onDismiss: NotifServer.dismissPopup(win.bNotif)
+        EdgePanel {
+            id: panel
+            shown: win.shown
+            width: ShellConfig.toastWidth - win.b
+            height: content.implicitHeight + 28
+            x: win.width - win.b - width
+            y: win.b + 30 + pr + 8
+
+            HoverHandler {
+                onHoveredChanged: NotifServer.toastHovered = hovered
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: UiState.toggleNotifCenter()
+            }
+
+            Column {
+                id: content
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 14
+                spacing: 10
+
+                Row {
+                    width: parent.width
+                    spacing: 12
+
+                    Rectangle {
+                        id: badge
+                        width: 38
+                        height: 38
+                        radius: 12
+                        color: Theme.surfaceHover
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: win.toast ? win.toast.style.icon : ""
+                            color: win.toast ? win.toast.style.color : Theme.textPrimary
+                            font.family: Theme.fontIcons
+                            font.pixelSize: 20
+                        }
+                    }
+
+                    Column {
+                        width: parent.width - badge.width - parent.spacing
+                        spacing: 2
+
+                        Text {
+                            width: parent.width
+                            text: win.toast ? win.toast.app + " · ahora" : ""
+                            textFormat: Text.PlainText
+                            color: Theme.textMuted
+                            font.family: Theme.fontUI
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: win.toast ? win.toast.title : ""
+                            textFormat: Text.PlainText
+                            color: win.toast && win.toast.sticky ? Theme.danger : Theme.textPrimary
+                            font.family: Theme.fontUI
+                            font.pixelSize: 13
+                            font.weight: Font.Medium
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            visible: text.length > 0
+                            text: win.toast ? win.toast.body : ""
+                            textFormat: Text.StyledText
+                            color: Theme.textMuted
+                            font.family: Theme.fontUI
+                            font.pixelSize: 12
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 3
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+
+                Row {
+                    x: 50
+                    spacing: 6
+
+                    Repeater {
+                        model: win.actions
+
+                        delegate: PillButton {
+                            required property var modelData
+                            required property int index
+                            implicitHeight: 30
+                            fontSize: 12
+                            label: modelData.text
+                            bg: index === 0 ? Theme.activeAccent : Theme.surfaceHover
+                            fg: index === 0 ? Theme.surfaceElevated : Theme.textPrimary
+                            onClicked: {
+                                modelData.invoke();
+                                NotifServer.hideToast();
+                            }
+                        }
+                    }
+
+                    PillButton {
+                        implicitHeight: 30
+                        fontSize: 12
+                        label: "Ocultar"
+                        bg: Theme.surfaceHover
+                        onClicked: NotifServer.hideToast()
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 3
+                    radius: 2
+                    visible: win.toast ? !win.toast.sticky : false
+                    color: Theme.surfaceHover
+
+                    Rectangle {
+                        width: parent.width * NotifServer.toastProgress
+                        height: parent.height
+                        radius: parent.radius
+                        color: Theme.activeAccent
+                    }
+                }
             }
         }
     }

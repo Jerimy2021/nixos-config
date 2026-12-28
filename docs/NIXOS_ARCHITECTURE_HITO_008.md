@@ -21,7 +21,7 @@ anteriores ya están construidos y superados por el shell actual.
 ## 2. Fases
 
 - [x] Fase 1: correcciones previas (energía, Bluetooth, icono de SSH, atajos)
-- [ ] Fase 2: centro de notificaciones (07)
+- [x] Fase 2: centro de notificaciones (07)
 - [ ] Fase 3: launcher (06)
 - [ ] Fase 4: agenda del día (05A)
 
@@ -39,3 +39,25 @@ anteriores ya están construidos y superados por el shell actual.
 - **Órdenes de Hyprland:** `hyprctl dispatch` evalúa Lua, así que `exit`, `togglegroup` y
   `workspaceopt allfloat` fallaban. Cerrar sesión, `SUPER+G`, `SUPER+SHIFT+T` y la salida
   directa usan ahora `hl.dsp.*`.
+
+## 4. Fase 2 — Centro de notificaciones
+
+- **Piezas** en `modules/quickshell/modules/notifications/`: `NotificationCenter` (panel),
+  `NotificationGroup` y `NotificationItem` (contenido), `NotificationPopups` (aviso
+  entrante), `NotificationHandle` (pestaña del borde derecho), `DndToggle` (duraciones) y
+  `EdgePanel` (superficie soldada al borde derecho con `ConcaveCorner`).
+- **Agrupación:** `NotifServer.appLabel` decide el grupo. Google Chat llega desde el
+  navegador y se reconoce por el contenido, con el mismo criterio que su popout. Los
+  iconos y colores por app están en `NotifServer.appStyle`.
+- **Avisos cerrados por su app:** desaparecen del historial. Antes quedaban referencias a
+  objetos ya destruidos.
+- **Aviso entrante:** se muestra el último, durante `toastTimeout`, y se detiene con el
+  cursor encima. Los críticos se quedan hasta ocultarlos. No aparecen con No molestar ni
+  con el panel abierto.
+- **Imágenes en el texto:** se eliminan las etiquetas `<img>` para que un aviso no pueda
+  cargar contenido remoto.
+- **Opciones** en `modules/home/desktop/quickshell.nix`: `notifications.width`,
+  `toastWidth`, `toastTimeout` y `handle`.
+- **Diferencias con el mockup:** No molestar conserva las duraciones que ya existían, y el
+  margen inferior es mayor para que su curva no toque la del marco.
+- **Atajos:** `SUPER+ALT+←/→` cambia de pestaña dentro de un grupo de ventanas.

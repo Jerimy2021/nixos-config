@@ -32,6 +32,12 @@ let
       width = 380;
       dim = 0.45;
     };
+    notifications = {
+      width = 390;
+      toastWidth = 360;
+      toastTimeout = 6000;
+      handle = true;
+    };
   };
 
   quickshellModule = pkgs.runCommand "quickshell-module" { } ''

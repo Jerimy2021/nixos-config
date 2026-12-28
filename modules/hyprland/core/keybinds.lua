@@ -46,6 +46,8 @@ end)
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))               -- Cambiar orientación de división (Dwindle)
 hl.bind(mainMod .. " + K", hl.dsp.layout("swapsplit"))                 -- Intercambiar división
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle()) -- Agrupar ventanas (Tabbed)
+hl.bind(mainMod .. " + ALT + right", hl.dsp.group.next())
+hl.bind(mainMod .. " + ALT + left", hl.dsp.group.prev())
 
 -- Función Lambda (Múltiples acciones en un solo atajo) para ALT+Tab
 hl.bind("ALT + Tab", function()

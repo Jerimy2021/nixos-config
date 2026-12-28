@@ -1,12 +1,9 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import qs.config
 import qs.services
-import qs.modules.notifications
 
-// Centro de notificaciones (historial) — mismo lenguaje visual que el
-// dashboard (glass + glow), abierto desde la campana de la barra.
 Variants {
     model: Quickshell.screens
 
@@ -16,23 +13,20 @@ Variants {
         screen: modelData
 
         readonly property bool shown: UiState.notifCenterOpen
+        readonly property int b: ShellConfig.borderThickness
+        readonly property int total: NotifServer.history.length
+        readonly property int apps: NotifServer.groupNames.length
 
         anchors {
             top: true
             right: true
+            bottom: true
         }
-        margins {
-            // Hito 004 follow-up 7 (ver Dashboard.qml, mismo fix y misma
-            // aclaración sobre cómo Hyprland mide este margin — 0 queda
-            // pegado exacto al borde real de la barra, no 38).
-            top: 0
-            right: 10
-        }
-        implicitWidth: 340
-        implicitHeight: 460
+        implicitWidth: ShellConfig.notifWidth + 20
         color: "transparent"
         visible: shown || hideDelay.running
         exclusiveZone: 0
+        WlrLayershell.exclusionMode: ExclusionMode.Ignore
         WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         onShownChanged: if (!shown) hideDelay.restart()
@@ -42,128 +36,142 @@ Variants {
             interval: Theme.durMed + 30
         }
 
-        MouseArea {
-            anchors.fill: parent
-            enabled: win.shown
-            onClicked: UiState.closeAll()
-        }
+        mask: Region { item: panel }
 
-        Rectangle {
-            id: card
-            readonly property int fullHeight: 436
+        EdgePanel {
+            id: panel
+            shown: win.shown
+            rounding: ShellConfig.borderRounding
+            width: ShellConfig.notifWidth - win.b
+            x: win.width - win.b - width
+            y: win.b + 30 + pr + 8
+            height: win.height - y - (win.b + pr + ShellConfig.borderRounding)
 
-            width: 316
-            height: win.shown ? fullHeight : 0
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.rightMargin: 4
-            clip: true
-
-            radius: 22
-            // Mismo razonamiento que Dashboard.qml: esquinas superiores
-            // cuadradas + sin gap + sin borde propio en el tope, para que la
-            // silueta continúe la de la barra en vez de leerse como tarjeta
-            // aparte.
-            topLeftRadius: 0
-            topRightRadius: 0
-            // Mismo tinte que Bar.qml/Dashboard.qml en vez de
-            // Theme.surfaceElevated, para que coincida en la costura. La
-            // identidad magenta de notificaciones se conserva en las
-            // NotificationCard (borde de urgencia) y en la cápsula de la
-            // barra — no hace falta repetirla como borde de todo el panel.
-            color: Theme.tintSurface(Theme.surface, Theme.activeAccent, 0.6)
-
-            opacity: win.shown ? 1 : 0
-
-            Behavior on height { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
-            Behavior on opacity { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
-            Behavior on color { ColorAnimation { duration: Theme.durSlow } }
-
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Qt.rgba(0, 0, 0, 0.55)
-                shadowBlur: 0.5
-                shadowVerticalOffset: 3
-                shadowHorizontalOffset: 0
-            }
-
-            MouseArea { anchors.fill: parent }
-
-            Column {
-                anchors.fill: parent
+            Item {
+                id: header
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
                 anchors.margins: 16
-                spacing: 12
+                height: 36
 
-                Row {
-                    width: parent.width
-                    height: 24
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
 
                     Text {
-                        text: "NOTIFICACIONES"
+                        text: "Notificaciones"
                         color: Theme.textPrimary
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 12
-                        font.bold: true
-                        anchors.verticalCenter: parent.verticalCenter
+                        font.family: Theme.fontUI
+                        font.pixelSize: 16
+                        font.weight: Font.Medium
                     }
 
                     Text {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: NotifServer.history.length > 0
-                        text: "Limpiar"
-                        color: Theme.neonMagenta
-                        font.family: "JetBrainsMono Nerd Font"
+                        text: win.total === 0 ? "Nada pendiente" : win.total + (win.total === 1 ? " pendiente · " : " pendientes · ") + win.apps + (win.apps === 1 ? " app" : " apps")
+                        color: Theme.textMuted
+                        font.family: Theme.fontUI
                         font.pixelSize: 11
-
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -6
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: NotifServer.clearHistory()
-                        }
                     }
                 }
 
-                DndToggle {
-                    width: implicitWidth
+                PillButton {
+                    anchors.right: closeButton.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: 32
+                    icon: NotifServer.dndEnabled ? "\u{e7f6}" : "\u{e7f4}"
+                    label: "No molestar"
+                    bg: NotifServer.dndEnabled ? Theme.activeAccent : Theme.surfaceHover
+                    fg: NotifServer.dndEnabled ? Theme.surfaceElevated : Theme.textPrimary
+                    onClicked: NotifServer.toggleDnd()
+                }
+
+                RoundButton {
+                    id: closeButton
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitWidth: 32
+                    implicitHeight: 32
+                    icon: "\u{e409}"
+                    iconSize: 18
+                    onClicked: UiState.closeAll()
+                }
+            }
+
+            DndToggle {
+                id: dnd
+                anchors.left: header.left
+                anchors.right: header.right
+                anchors.top: header.bottom
+                anchors.topMargin: 10
+            }
+
+            Flickable {
+                id: scroll
+                anchors.left: header.left
+                anchors.right: header.right
+                anchors.top: dnd.bottom
+                anchors.topMargin: NotifServer.dndEnabled ? 10 : 2
+                anchors.bottom: clearAll.top
+                anchors.bottomMargin: 10
+                contentHeight: groups.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                visible: win.total > 0
+
+                Column {
+                    id: groups
+                    width: scroll.width
+                    spacing: 8
+
+                    Repeater {
+                        model: ScriptModel { values: NotifServer.groupNames }
+
+                        delegate: NotificationGroup {
+                            required property var modelData
+                            name: modelData
+                            width: groups.width
+                        }
+                    }
+                }
+            }
+
+            Column {
+                anchors.centerIn: scroll
+                visible: win.total === 0
+                spacing: 8
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "\u{e877}"
+                    color: Theme.activeAccent
+                    font.family: Theme.fontIcons
+                    font.pixelSize: 40
                 }
 
                 Text {
-                    visible: NotifServer.history.length === 0
-                    text: "Sin notificaciones"
-                    color: Theme.textMuted
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 12
                     anchors.horizontalCenter: parent.horizontalCenter
-                    topPadding: 24
+                    text: "Todo al día"
+                    color: Theme.textMuted
+                    font.family: Theme.fontUI
+                    font.pixelSize: 12
                 }
+            }
 
-                Flickable {
-                    width: parent.width
-                    height: parent.height - 104
-                    contentHeight: list.implicitHeight
-                    clip: true
-                    visible: NotifServer.history.length > 0
-
-                    Column {
-                        id: list
-                        width: parent.width
-                        spacing: 8
-
-                        Repeater {
-                            model: NotifServer.history
-
-                            delegate: NotificationCard {
-                                required property var modelData
-                                notification: modelData
-                                dismissable: false
-                                width: list.width
-                            }
-                        }
-                    }
-                }
+            PillButton {
+                id: clearAll
+                anchors.left: header.left
+                anchors.right: header.right
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 14
+                implicitHeight: 36
+                visible: win.total > 0
+                icon: "\u{e0b8}"
+                label: "Limpiar todo"
+                fontSize: 12
+                bg: Theme.surfaceHover
+                onClicked: NotifServer.clearHistory()
             }
         }
     }

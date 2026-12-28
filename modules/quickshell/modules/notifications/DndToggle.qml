@@ -4,109 +4,65 @@ import qs.services
 Rectangle {
     id: root
 
-    property bool expanded: false
-    readonly property bool active: NotifServer.dndEnabled
+    readonly property var durations: [
+        { label: "30 min", ms: 1800000 },
+        { label: "1 h", ms: 3600000 },
+        { label: "2 h", ms: 7200000 },
+        { label: "Sin límite", ms: 0 }
+    ]
 
-    height: 56
-    radius: 16
-    implicitWidth: expanded ? optionsRow.implicitWidth + 24 : 56
-    color: active ? Theme.withAlpha(Theme.neonMagenta, 0.18) : Theme.surfaceFaint
-    border.width: active ? 1.4 : 1
-    border.color: active ? Theme.neonMagenta : Theme.surfaceBorder
+    height: NotifServer.dndEnabled ? column.implicitHeight + 20 : 0
+    visible: height > 0
+    radius: 12
+    color: Theme.withAlpha(Theme.activeAccent, 0.16)
+    clip: true
 
-    Behavior on implicitWidth { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
-    Behavior on color { ColorAnimation { duration: Theme.durMed } }
-    Behavior on border.color { ColorAnimation { duration: Theme.durMed } }
+    Behavior on height { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
 
-    Text {
-        anchors.centerIn: parent
-        visible: !root.expanded
-        text: root.active ? "󰂛" : "󰂚"
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 20
-        color: root.active ? Theme.neonMagenta : Theme.textMuted
+    Column {
+        id: column
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: 10
+        spacing: 8
 
-        Behavior on color { ColorAnimation { duration: Theme.durMed } }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        visible: !root.expanded
-        cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            if (root.active) {
-                NotifServer.disableDnd();
-            } else {
-                root.expanded = true;
-            }
-        }
-    }
-
-    Row {
-        id: optionsRow
-        anchors.centerIn: parent
-        spacing: 6
-        visible: root.expanded
-        opacity: root.expanded ? 1 : 0
-
-        Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
-
-        component DurationChip: Rectangle {
-            id: chip
-            property string label: ""
-            signal picked
-
-            width: label.length > 2 ? 40 : 32
-            height: 34
-            radius: 12
-            color: chipHover.containsMouse ? Theme.surfaceHover : Theme.surfaceFaint
-            border.width: 1
-            border.color: Theme.surfaceBorder
-            scale: chipHover.containsMouse ? 1.08 : 1
-
-            Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easeOutBack } }
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
+        Row {
+            spacing: 8
 
             Text {
-                anchors.centerIn: parent
-                text: chip.label
-                color: Theme.textPrimary
-                font.family: "JetBrainsMono Nerd Font"
+                anchors.verticalCenter: parent.verticalCenter
+                text: "\u{e1f9}"
+                color: Theme.activeAccent
+                font.family: Theme.fontIcons
+                font.pixelSize: 16
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Llegan aquí en silencio, sin avisos"
+                color: Theme.activeAccent
+                font.family: Theme.fontUI
                 font.pixelSize: 11
             }
-
-            MouseArea {
-                id: chipHover
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: chip.picked()
-            }
         }
 
-        DurationChip { label: "30m"; onPicked: root.pick(30 * 60 * 1000) }
-        DurationChip { label: "1h"; onPicked: root.pick(60 * 60 * 1000) }
-        DurationChip { label: "2h"; onPicked: root.pick(2 * 60 * 60 * 1000) }
-        DurationChip { label: "∞"; onPicked: root.pick(0) }
+        Row {
+            spacing: 6
 
-        Text {
-            text: "󰅖"
-            color: Theme.textMuted
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 13
-            anchors.verticalCenter: parent.verticalCenter
+            Repeater {
+                model: root.durations
 
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -6
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.expanded = false
+                delegate: PillButton {
+                    required property var modelData
+                    readonly property bool selected: NotifServer.dndDuration === modelData.ms
+                    implicitHeight: 24
+                    label: modelData.label
+                    bg: selected ? Theme.activeAccent : Theme.surface
+                    fg: selected ? Theme.surfaceElevated : Theme.textPrimary
+                    onClicked: NotifServer.enableDnd(modelData.ms)
+                }
             }
         }
-    }
-
-    function pick(durationMs) {
-        NotifServer.enableDnd(durationMs);
-        root.expanded = false;
     }
 }
