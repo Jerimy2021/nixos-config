@@ -2,7 +2,7 @@
 pkgs.stdenv.mkDerivation {
   pname = "nixfm";
   version = "0.1.0";
-  src = ../../modules/filemanager;
+  src = ../../filemanager;
 
   nativeBuildInputs = with pkgs; [
     cmake

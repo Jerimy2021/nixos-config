@@ -1,0 +1,34 @@
+{ pkgs, ... }:
+
+{
+  programs.hyprland.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  };
+
+  services.xserver = {
+    enable = true;
+    xkb = {
+      layout = "latam";
+      variant = "";
+    };
+  };
+
+  services.logind.settings.Login = {
+    HandleLidSwitchDocked = "ignore";
+    HoldoffTimeoutSec = "5s";
+  };
+
+  services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;
+  services.gvfs.enable = true;
+
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    font-awesome
+    rubik
+    material-symbols
+  ];
+}

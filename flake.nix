@@ -1,4 +1,3 @@
-
 {
   description = "NixOS Hyprland Modular Configuration - Jerimy";
 
@@ -23,60 +22,42 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }@inputs:
+  outputs =
+    {
+      nixpkgs,
+      home-manager,
+      ...
+    }@inputs:
     let
       system = "x86_64-linux";
-    in {
-      nixosConfigurations = {
 
-        # ==========================================
-        # HP LAPTOP
-        # ==========================================
-        laptop = nixpkgs.lib.nixosSystem {
+      mkHost =
+        host:
+        nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs; };
 
           modules = [
-            ./hosts/laptop/configuration.nix
+            ./hosts/${host}/configuration.nix
             home-manager.nixosModules.home-manager
-
             {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-
-              home-manager.extraSpecialArgs = { inherit inputs; };
-
-              home-manager.users.jerimy =
-                import ./hosts/laptop/home.nix;
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "backup";
+                extraSpecialArgs = { inherit inputs; };
+                users.jerimy = import ./hosts/${host}/home.nix;
+              };
             }
           ];
         };
+    in
+    {
+      nixosConfigurations = nixpkgs.lib.genAttrs [
+        "laptop"
+        "thinkpad-p51"
+      ] mkHost;
 
-        # ==========================================
-        # LENOVO THINKPAD P51
-        # ==========================================
-        thinkpad-p51 = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs; };
-
-          modules = [
-            ./hosts/thinkpad-p51/configuration.nix
-            home-manager.nixosModules.home-manager
-
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-
-              home-manager.extraSpecialArgs = { inherit inputs; };
-
-              home-manager.users.jerimy =
-                import ./hosts/thinkpad-p51/home.nix;
-            }
-          ];
-        };
-
-      };
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
     };
 }
