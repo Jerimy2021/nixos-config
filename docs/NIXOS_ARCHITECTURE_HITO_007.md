@@ -149,6 +149,8 @@ lo que no se ve puede ser un servicio estándar.
 - **Opciones** en `modules/home/desktop/quickshell.nix`: `modules.ssh`, `modules.polkit`,
   `polkit.width` y `polkit.dim`.
 - **gnome-keyring** se desbloquea con la contraseña de inicio de sesión.
+  PAM lo arranca con `--login` y se cierra a los 2 minutos si nadie ejecuta `--start`. GNOME
+  lo hace por autostart, que Hyprland no procesa; aquí lo hace `keyring-start`.
   `gcr-ssh-agent` se desactiva porque ya se usa el `ssh-agent` de Home Manager.
 - **fwupd** actualiza el firmware con `fwupdmgr`.
 - **Retirados:** `set-wallpaper` y `pywal` (los reemplaza `workspace-wallpaper` con
