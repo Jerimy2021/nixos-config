@@ -162,3 +162,5 @@ lo que no se ve puede ser un servicio estándar.
 - `security.pam.services.hyprlock` da a hyprlock su propia configuración de PAM. Antes
   recurría a la de `su`.
 - El logo de la barra abre el dashboard, que solo tenía atajo (`SUPER+SHIFT+B`).
+- `HandlePowerKey = "ignore"`: logind apagaba el equipo con una pulsación corta antes de
+  que Hyprland abriera el menú de energía, que ya estaba asignado a `XF86PowerOff`.

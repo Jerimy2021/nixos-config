@@ -21,6 +21,7 @@
 
   services.logind.settings.Login = {
     HandleLidSwitchDocked = "ignore";
+    HandlePowerKey = "ignore";
     HoldoffTimeoutSec = "5s";
   };
 
