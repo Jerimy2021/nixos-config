@@ -9,8 +9,7 @@ Rectangle {
     readonly property string detail: {
         if (Ssh.busy) return Ssh.active ? "Apagando…" : "Encendiendo…";
         if (!Ssh.active) return "Apagado";
-        var target = Ssh.address.length > 0 ? Quickshell.env("USER") + "@" + Ssh.address : "Sin red";
-        return Ssh.sessions > 0 ? target + " · " + Ssh.sessions + " conectado" + (Ssh.sessions > 1 ? "s" : "") : target;
+        return Ssh.address.length > 0 ? Quickshell.env("USER") + "@" + Ssh.address : "Sin red";
     }
 
     height: 56
@@ -46,7 +45,7 @@ Rectangle {
         spacing: 2
 
         Text {
-            text: "Acceso SSH"
+            text: Ssh.active && Ssh.sessions > 0 ? "Acceso SSH · " + Ssh.sessions : "Acceso SSH"
             color: Theme.textPrimary
             font.family: Theme.fontUI
             font.pixelSize: 13

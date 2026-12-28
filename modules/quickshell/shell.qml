@@ -7,7 +7,6 @@ import qs.modules.bar
 import qs.modules.topTabs
 import qs.modules.wallpaper
 import qs.modules.notifications
-import qs.modules.powermenu
 import qs.modules.hdmi
 import qs.modules.polkit
 import qs.config

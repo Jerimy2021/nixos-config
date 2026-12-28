@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: root
@@ -10,6 +11,9 @@ Singleton {
     property bool busy: false
     property string address: ""
     property int sessions: 0
+    readonly property bool watching: UiState.networkMenuOpen
+
+    onWatchingChanged: if (watching) refresh()
 
     function refresh() {
         statusProc.running = false;
@@ -48,8 +52,8 @@ Singleton {
     }
 
     Timer {
-        interval: 5000
-        running: UiState.networkMenuOpen
+        interval: root.watching ? 5000 : 30000
+        running: ShellConfig.moduleSsh
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()

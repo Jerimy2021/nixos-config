@@ -44,7 +44,7 @@ Configuración personal de escritorio, 100% declarativa, gestionada con **Nix Fl
     │   └── assets/                    # atajos.txt, quicklinks.txt (texto plano, editable a mano)
     ├── quickshell/
     │   ├── shell.qml                  # Entry point
-    │   ├── modules/                   # bar, wallpaper, notifications, powermenu, hdmi, network
+    │   ├── modules/                   # bar, wallpaper, notifications, hdmi, polkit
     │   └── services/                  # Theme, Hypr, Network, BluetoothStatus, Battery, Hdmi, WorkspaceSync...
     ├── rofi/                          # Temas .rasi (rofi-border, glass-window, cheatsheet, projects)
     ├── matugen/                       # Templates de generación de paleta

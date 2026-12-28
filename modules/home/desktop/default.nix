@@ -1,5 +1,6 @@
 {
   imports = [
+    ./bluetooth.nix
     ./file-manager.nix
     ./gtk.nix
     ./hyprland.nix

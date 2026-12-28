@@ -1,4 +1,5 @@
 import QtQuick
+import qs.config
 import qs.services
 import qs.components
 
@@ -19,6 +20,13 @@ Item {
             id: column
             anchors.centerIn: parent
             spacing: 2
+
+            IconButton {
+                visible: ShellConfig.moduleSsh && Ssh.active
+                icon: "\u{eb8e}"
+                iconColor: Theme.warn
+                onClicked: UiState.toggleNetworkMenu()
+            }
 
             IconButton {
                 icon: "\u{e63e}"

@@ -33,10 +33,19 @@ hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd([[hyprctl activewindow | grep
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())                 -- Pantalla completa real
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen(1))                -- Maximizar (Mantiene barra visible)
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" })) -- Alternar ventana flotante
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("hyprctl dispatch workspaceopt allfloat")) -- Alternar todas flotantes
+hl.bind(mainMod .. " + SHIFT + T", function()
+  local windows = hl.get_workspace_windows(hl.get_active_workspace())
+  local tiled = false
+  for _, w in ipairs(windows) do
+    tiled = tiled or not w.floating
+  end
+  for _, w in ipairs(windows) do
+    hl.dispatch(hl.dsp.window.float({ action = tiled and "enable" or "disable", window = w }))
+  end
+end)
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))               -- Cambiar orientación de división (Dwindle)
 hl.bind(mainMod .. " + K", hl.dsp.layout("swapsplit"))                 -- Intercambiar división
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("hyprctl dispatch togglegroup")) -- Agrupar ventanas (Tabbed)
+hl.bind(mainMod .. " + G", hl.dsp.group.toggle()) -- Agrupar ventanas (Tabbed)
 
 -- Función Lambda (Múltiples acciones en un solo atajo) para ALT+Tab
 hl.bind("ALT + Tab", function()
@@ -96,30 +105,10 @@ hl.bind(mainMod .. " + CTRL + U", hl.dsp.exec_cmd([==[bash -c 'sel=$(cat ~/.conf
 -- { repeating = true } permite dejar el botón pulsado.
 
 hl.bind("XF86ScreenSaver", hl.dsp.exec_cmd("hyprlock"), { locked = true })
--- wlogout-launch se retiró por completo (Hito 004 follow-up 3): PowerMenu.qml
--- de QuickShell lo reemplaza (lock/suspend/logout/reboot/shutdown en un
--- flyout que además se despliega solo al acercar el mouse, ver
--- modules/quickshell/modules/powermenu/PowerMenu.qml). Mismo target que el
--- toggle del dashboard: IPC hacia UiState.
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("quickshell ipc call uiState togglePowerMenu"), { locked = true })
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd("quickshell ipc call uiState togglePowerMenu"))
--- Hito 004 follow-up 14: salida directa de Hyprland, SIN el paso de
--- confirmación de PowerMenu.qml (su Content.qml exige mantener presionado
--- ~600ms con arco de progreso antes de ejecutar cualquier acción — acá se
--- salta ese paso a propósito). REQUISITO DE SEGURIDAD explícito del pedido:
--- como no hay confirmación de UI, el atajo en sí mismo tiene que ser el
--- mecanismo de seguridad — 4 modificadores a la vez (SUPER+CTRL+SHIFT+ALT)
--- es intencionalmente incómodo de presionar por accidente, ningún combo de
--- 2-3 teclas ya en uso se le parece. `hyprctl dispatch exit` mata la sesión
--- completa de Hyprland (logout duro, no cierra solo una ventana) — mismo
--- dispatcher que ya usa PowerMenu.qml (logoutProc, ver PowerMenu.qml línea
--- ~246: Process{command:["hyprctl","dispatch","exit"]}), confirmado que
--- funciona sin pasar por la sintaxis hl.dsp.* — es un dispatcher sin
--- argumentos ("exit" es un identificador Lua válido por sí solo), a
--- diferencia de dispatchers con parámetros (ej. movecursor X Y) que la
--- capa Lua de este hyprctl rechaza si no vienen en sintaxis hl.dsp.*(...).
-hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Q", hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Q", hl.dsp.exit())
 
 -- Volumen
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true, locked = true }) --
