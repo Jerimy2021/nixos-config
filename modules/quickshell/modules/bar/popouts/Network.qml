@@ -239,5 +239,10 @@ Variants {
             }
         }
         }
+
+        SshToggle {
+            width: parent.width
+            visible: ShellConfig.moduleSsh
+        }
     }
 }

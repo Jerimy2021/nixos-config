@@ -126,6 +126,10 @@ Variants {
                     }
                 }
 
+                DndToggle {
+                    width: implicitWidth
+                }
+
                 Text {
                     visible: NotifServer.history.length === 0
                     text: "Sin notificaciones"
@@ -133,12 +137,12 @@ Variants {
                     font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 12
                     anchors.horizontalCenter: parent.horizontalCenter
-                    topPadding: 40
+                    topPadding: 24
                 }
 
                 Flickable {
                     width: parent.width
-                    height: parent.height - 40
+                    height: parent.height - 104
                     contentHeight: list.implicitHeight
                     clip: true
                     visible: NotifServer.history.length > 0

@@ -8,7 +8,6 @@ Singleton {
 
     property string openPanel: ""
 
-    readonly property bool dashboardOpen: openPanel === "dashboard"
     readonly property bool notifCenterOpen: openPanel === "notifCenter"
     readonly property bool powerMenuOpen: openPanel === "powerMenu"
     readonly property bool wallpaperPickerOpen: openPanel === "wallpaperPicker"
@@ -21,29 +20,12 @@ Singleton {
     readonly property bool mediaMenuOpen: openPanel === "mediaMenu"
     readonly property bool cloudMenuOpen: openPanel === "cloudMenu"
 
-    property int dashboardTab: 0
-    property bool barHovered: false
-    property bool dashboardCardHovered: false
-
     function openOnly(name) {
         root.openPanel = name;
     }
 
     function toggle(name) {
         root.openPanel = (root.openPanel === name) ? "" : name;
-    }
-
-    function toggleDashboard() { toggle("dashboard"); }
-
-    function openDashboard() { openOnly("dashboard"); }
-
-    function setDashboardTab(index) {
-        root.dashboardTab = index;
-    }
-
-    function openDashboardTab(index) {
-        openOnly("dashboard");
-        root.dashboardTab = index;
     }
 
     function toggleNotifCenter() { toggle("notifCenter"); }
@@ -65,7 +47,6 @@ Singleton {
     IpcHandler {
         target: "uiState"
 
-        function toggleDashboard(): void { root.toggleDashboard(); }
         function toggleNotifCenter(): void { root.toggleNotifCenter(); }
         function togglePowerMenu(): void { root.togglePowerMenu(); }
         function toggleWallpaperPicker(): void { root.toggleWallpaperPicker(); }
@@ -77,8 +58,6 @@ Singleton {
         function toggleGoogleChatMenu(): void { root.toggleGoogleChatMenu(); }
         function toggleMediaMenu(): void { root.toggleMediaMenu(); }
         function toggleCloudMenu(): void { root.toggleCloudMenu(); }
-        function setDashboardTab(index: int): void { root.setDashboardTab(index); }
-        function openDashboardTab(index: int): void { root.openDashboardTab(index); }
         function closeAll(): void { root.closeAll(); }
     }
 }

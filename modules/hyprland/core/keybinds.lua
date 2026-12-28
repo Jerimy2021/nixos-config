@@ -144,17 +144,8 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 10%-"), { repe
 -- ver shell.qml), así que esto es solo para cambios estructurales que el
 -- watcher no capta bien (ids de Variants, imports nuevos, etc).
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd([[bash -c 'pkill quickshell; sleep 0.3; qs']]))
--- Antes abría el panel de waybar; ahora es la superficie interactiva
--- natural del sistema, así que togglea el dashboard de QuickShell en su
--- lugar (mismo target que la cápsula del reloj en la barra).
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("quickshell ipc call uiState toggleDashboard"))
--- Hito 004 follow-up 14: atajo directo a la pestaña Workspaces del
--- dashboard (índice 3 en el orden actual Dashboard/Media/Performance/
--- Workspaces, ver TabBar.qml/Dashboard.qml) — abre el dashboard YA en esa
--- pestaña en un solo golpe, sin pasar por togglear + clickear la tab a
--- mano. SUPER+SHIFT+W, libre (no colisiona con SUPER+CTRL+W del wallpaper
--- picker) y con mnemónico obvio (W de Workspaces).
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("quickshell ipc call uiState openDashboardTab 3"))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("quickshell ipc call uiState toggleBluetoothMenu"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("quickshell ipc call uiState toggleNetworkMenu"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("quickshell ipc call uiState toggleNotifCenter"))
 -- CTRL+T (themeswitcher.sh de waybar) se elimina sin reemplazo: ese script
 -- rotaba entre carpetas de temas .css estáticos, algo que no tiene
@@ -168,10 +159,6 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 -- CTRL+W abría la GUI de waypaper para elegir wallpaper a mano — ahora
 -- redundante con el picker de miniaturas (Hito 004 follow-up 3, ver
 -- WallpaperPicker.qml), así que se repunta a abrirlo.
--- Hito 004 follow-up 13: el picker dejó de ser una pestaña anidada del
--- dashboard — pasó a ser su propio popup standalone
--- (WallpaperPickerPopup.qml), así que esto ahora apunta a
--- toggleWallpaperPicker en vez de toggleDashboard.
 -- ALT+W (`waypaper --random`) SÍ se conserva: es una acción de un solo tecleo
 -- para "sorpréndeme", y el picker nuevo solo soporta selección deliberada
 -- por click — no hay equivalente de un tecleo para eso hoy. No es un

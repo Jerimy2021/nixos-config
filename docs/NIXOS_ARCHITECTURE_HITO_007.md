@@ -139,7 +139,7 @@ Regla de selección: lo visual tiene que ser personalizable y usar `Theme` y `Sh
 lo que no se ve puede ser un servicio estándar.
 
 - **SSH bajo demanda:** `sshd` está configurado pero no arranca solo. Se enciende desde el
-  dashboard (`SshToggle.qml`), que llama a `ssh-control`. Una regla de polkit permite
+  popout de Wi-Fi (`SshToggle.qml`), que llama a `ssh-control`. Una regla de polkit permite
   iniciar y detener únicamente `sshd.service`, sin contraseña, desde la sesión local.
   `remoteAccess.startOnBoot = true` en un host lo deja siempre encendido. Apagarlo impide
   conexiones nuevas, pero no corta las abiertas.
@@ -161,6 +161,18 @@ lo que no se ve puede ser un servicio estándar.
   `dispatch dpms off`, así que la pantalla no se apagaba por inactividad.
 - `security.pam.services.hyprlock` da a hyprlock su propia configuración de PAM. Antes
   recurría a la de `su`.
-- El logo de la barra abre el dashboard, que solo tenía atajo (`SUPER+SHIFT+B`).
 - `HandlePowerKey = "ignore"`: logind apagaba el equipo con una pulsación corta antes de
   que Hyprland abriera el menú de energía, que ya estaba asignado a `XF86PowerOff`.
+
+## 10. Retiro del Dashboard
+
+El Hito 006 §8.1 dejó el Dashboard sin disparador visual, a la espera de un panel nuevo
+(agenda, clima y 3 toggles) que saldrá de la pestaña superior central. Se retira antes de
+construir ese panel.
+
+- **Reubicado:** Acceso SSH en el popout de Wi-Fi, No molestar en el centro de
+  notificaciones y el selector de fondos en `modules/wallpaper/`.
+- **Retirado sin reemplazo por ahora:** calendario, medidores de rendimiento, mezclador de
+  volumen, vista de workspaces, accesos a carpetas y cabecera de perfil. Siguen en el
+  historial de git. `services/SystemStats.qml` se conserva.
+- **Atajos:** `SUPER+SHIFT+W` abre Wi-Fi y SSH; `SUPER+SHIFT+B` abre Bluetooth.

@@ -49,7 +49,7 @@ Singleton {
 
     Timer {
         interval: 5000
-        running: UiState.dashboardOpen
+        running: UiState.networkMenuOpen
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()

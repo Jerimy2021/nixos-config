@@ -20,6 +20,9 @@
 <b><span foreground="#f38ba8">SUPER + CTRL + L</span></b>   Bloquear Pantalla
 <b><span foreground="#89dceb">SUPER + CTRL + B</span></b>   Ocultar/Mostrar Barra
 <b><span foreground="#89dceb">SUPER + CTRL + T</span></b>   Tema de Waybar
+<b><span foreground="#89dceb">SUPER + SHIFT + W</span></b>   Wi-Fi y Acceso SSH
+<b><span foreground="#89dceb">SUPER + SHIFT + B</span></b>   Bluetooth
+<b><span foreground="#89dceb">SUPER + N</span></b>   Notificaciones
 <b><span foreground="#89dceb">SUPER + CTRL + E</span></b>   Selector de Emojis
 <b><span foreground="#89dceb">SUPER + CTRL + C</span></b>   Calculadora Rápida
 <b><span foreground="#89dceb">SUPER + CTRL + K</span></b>   Este Cheatsheet

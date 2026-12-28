@@ -1,14 +1,6 @@
 import QtQuick
 import qs.services
 
-// Toggle de "No Molestar" con selector de duración (Hito 004 follow-up 3):
-// un click estando apagado despliega un acordeón horizontal con las
-// duraciones soportadas (30min/1h/2h/hasta reiniciar); clickear una la
-// activa. Estando encendido, un click simple lo apaga de inmediato — el
-// submenu de duración solo aparece al ENCENDER, igual que el patrón de
-// referencia. Mismo idioma de expansión animada (Behavior on implicitWidth)
-// que Capsule.qml, sin depender de QtQuick.Controls.Popup (no usado en
-// ningún otro lado de este árbol, y requeriría configurar un estilo nuevo).
 Rectangle {
     id: root
 

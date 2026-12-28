@@ -3,26 +3,6 @@ import QtQuick.Effects
 import Quickshell.Io
 import qs.services
 
-// Selector manual de wallpaper para el workspace actual (Hito 004 follow-up
-// 3). Al clickear, delega en WorkspaceSync.setWallpaperForCurrent() en vez
-// de llamar workspace-wallpaper directo — así la elección queda mapeada al
-// workspace igual que el ciclo automático (persiste mientras dure el
-// proceso qs) y sigue disparando el cacheo de paleta matugen.
-//
-// Hito 004 follow-up 15 (pedido explícito: "convertir a un slider/filmstrip
-// horizontal — Flickable + contentX, reusar el mismo mecanismo que el
-// carrusel de pestañas del Dashboard — en vez del layout actual"). Antes
-// era un Flow (grilla que envuelve en varias filas). Ahora es un Flickable
-// de una sola fila: arrastre nativo (interactive:true, a diferencia del
-// carrusel de Dashboard.qml que es interactive:false porque ahí el
-// contentX solo lo mueve el click en una tab) MÁS dos flechas (‹ ›) que
-// animan `contentX` con el mismo `Behavior` + NumberAnimation(duration:
-// Theme.durMed, easing: Theme.easeOutCubic) que ya usa el carrusel del
-// Dashboard — la única diferencia real es `enabled: !filmstrip.moving &&
-// !filmstrip.dragging` en el Behavior, necesario para que no pelee con el
-// arrastre nativo (un Behavior activo mientras el usuario arrastra
-// "anima" cada frame del gesto, lo vuelve gomoso — deshabilitarlo durante
-// el drag es el patrón estándar de QtQuick para esto).
 Item {
     id: root
     implicitHeight: 108
@@ -82,12 +62,6 @@ Item {
                     Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easeOutBack } }
                     Behavior on border.color { ColorAnimation { duration: Theme.durMed } }
 
-                    // Hito 004 follow-up 15 (pedido explícito: "glow
-                    // basado en Theme.activeAccent en el popup y/o la
-                    // miniatura seleccionada/hovereada") — glow persistente
-                    // en la miniatura activa, y uno más intenso mientras se
-                    // hoverea cualquiera (misma técnica MultiEffect que el
-                    // resto del dashboard, recoloreada a activeAccent).
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         shadowEnabled: card.isActive || hoverArea.containsMouse
@@ -107,9 +81,6 @@ Item {
                         sourceSize.height: 176
                     }
 
-                    // Marca de "activo" — la esquina inferior-derecha, además del
-                    // borde acentuado, para que se note incluso al pasar rápido la
-                    // mirada por la tira.
                     Rectangle {
                         visible: card.isActive
                         anchors.right: parent.right
@@ -141,8 +112,6 @@ Item {
         }
     }
 
-    // Flechas de scroll — visibles solo cuando hay algo hacia ese lado,
-    // mismo Behavior on contentX de arriba las anima (no saltan).
     Rectangle {
         id: leftArrow
         visible: filmstrip.contentX > 1

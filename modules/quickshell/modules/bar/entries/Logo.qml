@@ -13,10 +13,4 @@ Item {
         color: Theme.activeAccent
         Behavior on color { ColorAnimation { duration: Theme.durSlow } }
     }
-
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: UiState.toggleDashboard()
-    }
 }

@@ -1,11 +1,11 @@
 # ❄️ NixOS + Hyprland + QuickShell
 
-Configuración personal de escritorio, 100% declarativa, gestionada con **Nix Flakes** y **Home Manager**. Hyprland como compositor (config nativa en Lua), **QuickShell** (QML/Qt) como shell completo — barra, dashboard, notificaciones, menú de sesión, selector de wallpaper — con acento de color derivado del wallpaper vía **matugen**.
+Configuración personal de escritorio, 100% declarativa, gestionada con **Nix Flakes** y **Home Manager**. Hyprland como compositor (config nativa en Lua), **QuickShell** (QML/Qt) como shell completo — barra, popouts, notificaciones, menú de sesión, selector de wallpaper — con acento de color derivado del wallpaper vía **matugen**.
 
 ## Filosofía (no negociable)
 
 1. **Declaratividad absoluta.** Todo cambio pasa por el Flake. Prohibido `npm install -g`, `curl | bash`, o cualquier gestor de paquetes ajeno a Nix. Único permitido: `nix shell`/`nix run` para herramientas efímeras de un solo uso.
-2. **Arquitectura modular.** Cada componente (bar, dashboard, notificaciones, servicio de red/bluetooth/HDMI) vive en su propio archivo QML o Lua — agregar algo nuevo no debería requerir tocar el resto.
+2. **Arquitectura modular.** Cada componente (bar, popouts, notificaciones, servicio de red/bluetooth/HDMI) vive en su propio archivo QML o Lua — agregar algo nuevo no debería requerir tocar el resto.
 3. **Estética Hacker Pro / Cyberpunk.** Alta saturación, glow, superficies de vidrio esmerilado. Sin pastel, sin bajo contraste.
 4. **Reproducibilidad.** El repo debe poder clonarse en otra máquina y compilar a la primera, con el ajuste esperado de hardware (ver más abajo).
 
@@ -44,7 +44,7 @@ Configuración personal de escritorio, 100% declarativa, gestionada con **Nix Fl
     │   └── assets/                    # atajos.txt, quicklinks.txt (texto plano, editable a mano)
     ├── quickshell/
     │   ├── shell.qml                  # Entry point
-    │   ├── modules/                   # bar, dashboard, notifications, powermenu, hdmi, network
+    │   ├── modules/                   # bar, wallpaper, notifications, powermenu, hdmi, network
     │   └── services/                  # Theme, Hypr, Network, BluetoothStatus, Battery, Hdmi, WorkspaceSync...
     ├── rofi/                          # Temas .rasi (rofi-border, glass-window, cheatsheet, projects)
     ├── matugen/                       # Templates de generación de paleta

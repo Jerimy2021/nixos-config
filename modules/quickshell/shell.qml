@@ -5,7 +5,7 @@ import qs.services
 import qs.modules.frame
 import qs.modules.bar
 import qs.modules.topTabs
-import qs.modules.dashboard
+import qs.modules.wallpaper
 import qs.modules.notifications
 import qs.modules.powermenu
 import qs.modules.hdmi
@@ -14,7 +14,7 @@ import qs.config
 import qs.modules.bar.popouts
 
 // Punto de entrada de QuickShell (Hito 004). Reemplaza waybar + swaync.
-// Estructura modular: cada pieza (barra, dashboard, notificaciones) vive en
+// Estructura modular: cada pieza (barra, popouts, notificaciones) vive en
 // su propio módulo bajo modules/, para que agregar widgets nuevos después
 // no implique tocar este archivo salvo para una línea de instanciación.
 ShellRoot {
@@ -27,7 +27,6 @@ ShellRoot {
     Bar {}
     ActiveWindowTab {}
     CloudCorner {}
-    Dashboard {}
     WallpaperPickerPopup {}
     NotificationPopups {}
     NotificationCenter {}
