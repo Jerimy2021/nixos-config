@@ -15,5 +15,9 @@ in
     };
 
     buildInputs = old.buildInputs ++ [ final.pipewire ];
+
+    preFixup = old.preFixup + ''
+      gappsWrapperArgs+=(--add-flags "--password-store=gnome-libsecret")
+    '';
   });
 }

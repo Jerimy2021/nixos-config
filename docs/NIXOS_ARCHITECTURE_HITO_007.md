@@ -151,6 +151,9 @@ lo que no se ve puede ser un servicio estándar.
 - **gnome-keyring** se desbloquea con la contraseña de inicio de sesión.
   PAM lo arranca con `--login` y se cierra a los 2 minutos si nadie ejecuta `--start`. GNOME
   lo hace por autostart, que Hyprland no procesa; aquí lo hace `keyring-start`.
+- **Claude Desktop y el llavero:** no reconoce Hyprland como escritorio y su cifrado queda
+  desactivado aunque el llavero esté abierto. El overlay fija
+  `--password-store=gnome-libsecret` en el lanzador.
   `gcr-ssh-agent` se desactiva porque ya se usa el `ssh-agent` de Home Manager.
 - **fwupd** actualiza el firmware con `fwupdmgr`.
 - **Retirados:** `set-wallpaper` y `pywal` (los reemplaza `workspace-wallpaper` con
