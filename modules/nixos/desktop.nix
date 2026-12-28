@@ -4,6 +4,7 @@
   environment.sessionVariables.NIXOS_HOST = config.networking.hostName;
 
   programs.hyprland.enable = true;
+  security.pam.services.hyprlock = { };
 
   xdg.portal = {
     enable = true;

@@ -154,3 +154,11 @@ lo que no se ve puede ser un servicio estándar.
 - **Retirados:** `set-wallpaper` y `pywal` (los reemplaza `workspace-wallpaper` con
   matugen) y `papirus-folders`, que no puede modificar iconos del store. nixfm ya dibuja
   sus carpetas con la paleta del wallpaper.
+
+## 9. Bloqueo y reposo
+
+- `hypridle.conf` usa `hl.dsp.dpms({ action = ... })`: el Hyprland en Lua rechaza
+  `dispatch dpms off`, así que la pantalla no se apagaba por inactividad.
+- `security.pam.services.hyprlock` da a hyprlock su propia configuración de PAM. Antes
+  recurría a la de `su`.
+- El logo de la barra abre el dashboard, que solo tenía atajo (`SUPER+SHIFT+B`).
