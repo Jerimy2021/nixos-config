@@ -20,7 +20,7 @@ pkgs.stdenv.mkDerivation {
   ];
 
   meta = {
-    description = "File manager Kirigami+KIO (Hito 005) — scaffold, sin funcionalidad de archivos todavía";
+    description = "File manager Kirigami+KIO";
     mainProgram = "nixfm";
     platforms = pkgs.lib.platforms.linux;
   };

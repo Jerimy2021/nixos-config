@@ -10,13 +10,6 @@ pkgs.writeShellScriptBin "workspace-wallpaper" ''
   TRANSITION_TYPE="''${2:-wipe}"
   CACHE_DIR="$HOME/.cache/quickshell"
   PALETTE_FILE="$CACHE_DIR/palette.json"
-  # Hito 005 follow-up 3 (ver docs/NIXOS_ARCHITECTURE_HITO_005.md §8):
-  # nixfm necesita más que un acento suelto — fondo/texto/superficie
-  # realmente claros y cálidos (paleta "cream/terracotta/gold" del
-  # mockup aprobado), con pares de contraste garantizado, no algo que un
-  # solo hex pueda derivar de forma segura a mano. Cache SEPARADO de
-  # palette.json a propósito — nunca se toca ese archivo ni
-  # WallpaperPalette.qml (el tema oscuro de la barra), cero riesgo ahí.
   FM_PALETTE_FILE="$CACHE_DIR/filemanager-palette.json"
 
   [ -f "$WALLPAPER" ] || exit 0
@@ -38,11 +31,6 @@ pkgs.writeShellScriptBin "workspace-wallpaper" ''
 
   if [ "$NEED_ACCENT" -eq 1 ] || [ "$NEED_ROLES" -eq 1 ]; then
     (
-      # --json hex siempre incluye AMBOS modos (.light y .dark) para
-      # cada rol en una sola invocación (confirmado en vivo con
-      # --mode dark: .colors.primary.light.color sigue presente) — un
-      # solo proceso matugen alimenta las dos caches, no hace falta
-      # correrlo dos veces.
       MATUGEN_JSON=$("$MATUGEN" image "$WALLPAPER" \
           --mode dark \
           --type scheme-vibrant \
@@ -62,15 +50,6 @@ pkgs.writeShellScriptBin "workspace-wallpaper" ''
       fi
 
       if [ "$NEED_ROLES" -eq 1 ]; then
-        # background/alternateBackground/text/disabledText: par
-        # background+on_background y surface_variant+on_surface_variant
-        # de Material — matugen ya garantiza contraste legible acá, no
-        # es un cálculo HSL a ojo. activeBackground/activeText:
-        # primary_container/on_primary_container — el PAR que Material
-        # diseña específicamente para "superficie tintada de acento +
-        # texto legible encima", que es exactamente activeBackgroundColor/
-        # activeTextColor de Kirigami. link: tertiary (tono oro/oliva,
-        # la pata "gold" de la paleta cream/terracotta/gold).
         ROLES=$(printf '%s' "$MATUGEN_JSON" | "$JQ" -c '{
             background: (.colors.background.light.color // empty),
             surfaceVariant: (.colors.surface_variant.light.color // empty),

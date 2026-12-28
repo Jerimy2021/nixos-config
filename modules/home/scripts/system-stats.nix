@@ -4,13 +4,6 @@ pkgs.writeShellScriptBin "system-stats" ''
   JQ=${pkgs.jq}/bin/jq
   AWK=${pkgs.gawk}/bin/awk
 
-  # CPU: temperatura de paquete real vía sysfs (hwmon), no lm_sensors.
-  # Confirmado en vivo (Hito 004 follow-up 8): el kernel de esta laptop ya
-  # carga el driver "coretemp" (i5-1035G1) y expone "Package id 0" — leerlo
-  # directo de /sys da el mismo número que `sensors` daría, sin agregar
-  # lm_sensors a home.packages solo para esto. El índice hwmonN no es
-  # estable entre reinicios (depende de qué más registre hwmon antes), así
-  # que se busca por el archivo "name", nunca se asume "hwmon4".
   cpu_temp="null"
   for d in /sys/class/hwmon/hwmon*; do
     [ -f "$d/name" ] || continue
@@ -31,14 +24,6 @@ pkgs.writeShellScriptBin "system-stats" ''
     fi
   done
 
-  # GPU: NVIDIA discreta en PRIME render-offload puro (no es el renderer
-  # por defecto). Confirmado en vivo: `nvidia-smi` puede fallar con
-  # "couldn't communicate with the NVIDIA driver" aun con la GPU presente
-  # y el binario instalado, cuando nada la despertó todavía vía
-  # __NV_PRIME_RENDER_OFFLOAD=1 — no es un error real del sistema, es el
-  # estado normal de una GPU en offload puro sin nada renderizando ahí en
-  # este momento. Se trata como "no disponible" (null), no se fuerza a la
-  # GPU a encenderse solo para leer su temperatura.
   gpu_temp="null"
   if command -v nvidia-smi >/dev/null 2>&1; then
     raw=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | tr -dc '0-9')

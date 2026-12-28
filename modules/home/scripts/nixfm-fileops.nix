@@ -25,12 +25,6 @@ pkgs.writeShellScriptBin "nixfm-fileops" ''
       "$RM" -rf -- "$1"
       ;;
     trash)
-      # Implementación directa del freedesktop.org Trash spec — ni
-      # kioclient ni ktrash6 sirven para esto (ver plan §1.6: ktrash6
-      # solo vacía/restaura, su propio --help remite a kioclient, que no
-      # existe acá). Spec real: mover el archivo a
-      # $XDG_DATA_HOME/Trash/files/ + escribir un .trashinfo hermano en
-      # Trash/info/ con la ruta original (percent-encoded) y la fecha.
       SRC="$1"
       [ -e "$SRC" ] || { echo "no existe: $SRC" >&2; exit 1; }
 
@@ -38,13 +32,6 @@ pkgs.writeShellScriptBin "nixfm-fileops" ''
       TRASH_DIR="$DATA_HOME/Trash"
       "$MKDIR" -p "$TRASH_DIR/files" "$TRASH_DIR/info"
 
-      # El spec solo garantiza mover-sin-copiar (rename() atómico) DENTRO
-      # del mismo dispositivo — cruzar dispositivos necesita un
-      # $topdir/.Trash-$uid aparte en la raíz de ESE punto de montaje,
-      # que v1 no implementa (ver plan §5.1/§7). Se corta acá explícito
-      # con un código de salida distinto (2) en vez de silenciosamente
-      # caer a un delete permanente que el usuario no pidió — la UI
-      # decide qué mostrar, no este script.
       SRC_DEV=$("$STAT" -c %d "$SRC")
       TRASH_DEV=$("$STAT" -c %d "$TRASH_DIR")
       if [ "$SRC_DEV" != "$TRASH_DEV" ]; then
@@ -62,10 +49,6 @@ pkgs.writeShellScriptBin "nixfm-fileops" ''
         i=$((i + 1))
       done
 
-      # Path= del spec: percent-encoded, ruta absoluta original. @uri de
-      # jq hace el percent-encoding real (RFC 3986) sin agregar una
-      # dependencia nueva (jq ya es dependencia de scripts en este
-      # archivo).
       ENCODED=$(printf '%s' "$SRC" | "$JQ" -sRr @uri)
       DELETION_DATE=$("$DATE" '+%Y-%m-%dT%H:%M:%S')
 
