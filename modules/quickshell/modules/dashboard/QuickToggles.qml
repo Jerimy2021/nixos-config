@@ -1,4 +1,5 @@
 import QtQuick
+import qs.config
 import qs.services
 
 // Fila de toggles rápidos: wifi, bluetooth, no-molestar, mute. Flow en vez
@@ -78,5 +79,10 @@ Flow {
         active: !Volume.muted
         accent: Theme.pink
         onClicked: Volume.toggleMute(Volume.sink)
+    }
+
+    SshToggle {
+        width: root.width
+        visible: ShellConfig.moduleSsh
     }
 }

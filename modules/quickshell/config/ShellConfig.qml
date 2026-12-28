@@ -17,6 +17,10 @@ Singleton {
     property bool moduleActiveWindow: true
     property bool moduleTray: true
     property bool moduleCloud: true
+    property bool moduleSsh: true
+    property bool modulePolkit: true
+    property int polkitWidth: 380
+    property real polkitDim: 0.45
 
     function applyFrom(json) {
         if (json.border) {
@@ -35,6 +39,12 @@ Singleton {
             if (json.modules.activeWindow !== undefined) root.moduleActiveWindow = json.modules.activeWindow;
             if (json.modules.tray !== undefined) root.moduleTray = json.modules.tray;
             if (json.modules.cloud !== undefined) root.moduleCloud = json.modules.cloud;
+            if (json.modules.ssh !== undefined) root.moduleSsh = json.modules.ssh;
+            if (json.modules.polkit !== undefined) root.modulePolkit = json.modules.polkit;
+        }
+        if (json.polkit) {
+            if (json.polkit.width !== undefined) root.polkitWidth = json.polkit.width;
+            if (json.polkit.dim !== undefined) root.polkitDim = json.polkit.dim;
         }
     }
 

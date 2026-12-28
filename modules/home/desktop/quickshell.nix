@@ -25,6 +25,12 @@ let
       activeWindow = true;
       tray = true;
       cloud = true;
+      ssh = true;
+      polkit = true;
+    };
+    polkit = {
+      width = 380;
+      dim = 0.45;
     };
   };
 

@@ -19,11 +19,9 @@
     matugen
     nerd-fonts.jetbrains-mono
     networkmanagerapplet
-    papirus-folders
     papirus-icon-theme
     pavucontrol
     playerctl
-    pywal
     quickshell
     slurp
     waypaper

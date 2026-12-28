@@ -58,13 +58,11 @@ configuración cruda que `modules/home` enlaza.
 
 El texto original completo se conserva en el commit `dd6d5d5`.
 
-### set-wallpaper
+### workspace-wallpaper
 - El binario es `awww`: nixpkgs renombró `swww`, paquete y ejecutable.
 - `--prefer saturation` es obligatorio: sin él matugen aborta con "Multiple source
   colors found" en imágenes con varios colores dominantes.
 - No hay señal de refresco: QuickShell lee los cambios de forma reactiva.
-
-### workspace-wallpaper
 - La paleta de nixfm va en `filemanager-palette.json`, separada de `palette.json`,
   para no arriesgar el tema de la barra.
 - `--json hex` devuelve los modos claro y oscuro juntos: una sola ejecución de matugen
@@ -123,10 +121,36 @@ que además dependía de un `~/.p10k.zsh` sin gestionar.
   `import-environment` porque los servicios necesitan `WAYLAND_DISPLAY`, y con `stop`
   previo para que se reinicien al volver a entrar.
 - **Agente de polkit:** se llamaba a `/usr/lib/polkit-gnome/...`, que no existe en NixOS.
-  Lo sustituye el servicio `hyprpolkitagent`.
+  Lo sustituye el agente propio de QuickShell (§8).
 - **hyprlock:** `source` apuntaba a `theme/` y `colors.conf` estaba vacío, por lo que los
   acentos no tenían color. Los colores del tema viven en
   `modules/hyprland/themes/cyberdream/colors.conf`. Se quitaron `disable_loading_bar` y
   `grace`, que ya no existen en hyprlock 0.9.
 - **Retirados:** `prismlauncher` y la plantilla de matugen para kitty. `[templates]` queda
   vacío porque matugen exige la sección.
+- **Resolución de la ThinkPad:** `NIXOS_HOST` solo se definía en Home Manager, que no
+  llega a la sesión gráfica. `hyprland.lua` caía en su valor por defecto (`laptop`) y
+  usaba 1366x768. Ahora se define en `modules/nixos/desktop.nix` con
+  `environment.sessionVariables`, que PAM carga al iniciar sesión.
+
+## 8. SSH, permisos y llavero
+
+Regla de selección: lo visual tiene que ser personalizable y usar `Theme` y `ShellConfig`;
+lo que no se ve puede ser un servicio estándar.
+
+- **SSH bajo demanda:** `sshd` está configurado pero no arranca solo. Se enciende desde el
+  dashboard (`SshToggle.qml`), que llama a `ssh-control`. Una regla de polkit permite
+  iniciar y detener únicamente `sshd.service`, sin contraseña, desde la sesión local.
+  `remoteAccess.startOnBoot = true` en un host lo deja siempre encendido. Apagarlo impide
+  conexiones nuevas, pero no corta las abiertas.
+- **Ventana de contraseña:** `modules/quickshell/modules/polkit/PolkitDialog.qml` es el
+  agente de polkit y sustituye a `hyprpolkitagent`. Solo puede haber uno por sesión: si
+  QuickShell no está en marcha, no hay ventana.
+- **Opciones** en `modules/home/desktop/quickshell.nix`: `modules.ssh`, `modules.polkit`,
+  `polkit.width` y `polkit.dim`.
+- **gnome-keyring** se desbloquea con la contraseña de inicio de sesión.
+  `gcr-ssh-agent` se desactiva porque ya se usa el `ssh-agent` de Home Manager.
+- **fwupd** actualiza el firmware con `fwupdmgr`.
+- **Retirados:** `set-wallpaper` y `pywal` (los reemplaza `workspace-wallpaper` con
+  matugen) y `papirus-folders`, que no puede modificar iconos del store. nixfm ya dibuja
+  sus carpetas con la paleta del wallpaper.

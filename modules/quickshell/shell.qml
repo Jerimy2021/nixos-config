@@ -9,6 +9,8 @@ import qs.modules.dashboard
 import qs.modules.notifications
 import qs.modules.powermenu
 import qs.modules.hdmi
+import qs.modules.polkit
+import qs.config
 import qs.modules.bar.popouts
 
 // Punto de entrada de QuickShell (Hito 004). Reemplaza waybar + swaync.
@@ -31,6 +33,10 @@ ShellRoot {
     NotificationCenter {}
     PowerMenu {}
     HdmiMenu {}
+    LazyLoader {
+        active: ShellConfig.modulePolkit
+        PolkitDialog {}
+    }
     Network {}
     Bluetooth {}
     Battery {}

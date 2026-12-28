@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.services
 
@@ -38,7 +39,7 @@ Item {
             spacing: 2
 
             Text {
-                text: "jerimy@laptop"
+                text: Quickshell.env("USER") + "@" + Quickshell.env("NIXOS_HOST")
                 color: Theme.textPrimary
                 font.family: "JetBrainsMono Nerd Font"
                 font.pixelSize: 15

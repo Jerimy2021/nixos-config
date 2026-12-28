@@ -1,6 +1,8 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
+  environment.sessionVariables.NIXOS_HOST = config.networking.hostName;
+
   programs.hyprland.enable = true;
 
   xdg.portal = {

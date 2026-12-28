@@ -3,13 +3,16 @@
     ./audio.nix
     ./boot.nix
     ./desktop.nix
+    ./firmware.nix
     ./gaming.nix
+    ./keyring.nix
     ./locale.nix
     ./network.nix
     ./nix.nix
     ./nix-ld.nix
     ./nvidia.nix
     ./overlays.nix
+    ./ssh.nix
     ./users.nix
     ./virtualisation.nix
   ];
