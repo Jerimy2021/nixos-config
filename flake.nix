@@ -7,7 +7,10 @@
 
     nixpkgs-claude.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    claude-desktop.url = "github:k3d3/claude-desktop-linux-flake";
+    claude-desktop = {
+      url = "github:poeck/claude-desktop-nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     home-manager = {
       url = "github:nix-community/home-manager";

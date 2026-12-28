@@ -18,6 +18,7 @@
   };
 
   nixpkgs.overlays = [
+    (import ../../modules/claude-desktop/overlay.nix { inherit (inputs) claude-desktop; })
     (final: prev: {
       claude-code = (import inputs.nixpkgs-claude {
         system = prev.stdenv.hostPlatform.system;
