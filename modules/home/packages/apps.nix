@@ -6,7 +6,6 @@
     discord
     firefox
     foot
-    prismlauncher
     qalculate-gtk
     rofimoji
     spotify

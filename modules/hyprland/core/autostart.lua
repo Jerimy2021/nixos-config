@@ -5,10 +5,7 @@
 hl.on("hyprland.start", function()
   -- 1. ENTORNO WAYLAND (Crítico para OBS, compartir pantalla y DBus)
   hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-  hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-
-  -- 2. POLKIT (Ventana para pedir contraseña de administrador)
-  hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+  hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE && systemctl --user stop hyprland-session.target && systemctl --user start hyprland-session.target")
 
   -- 3. CURSOR DEL SISTEMA
   hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")

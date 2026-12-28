@@ -114,3 +114,19 @@ que además dependía de un `~/.p10k.zsh` sin gestionar.
 - Los glifos se escriben por código para que no se pierdan al copiar.
 - Usuario y host solo aparecen por SSH o como root. La hora se quitó porque ya está en
   la barra.
+
+## 7. Fallos corregidos
+
+- **Sesión de systemd:** Hyprland no activaba `graphical-session.target`, así que
+  `battery-notify` estaba instalado pero nunca corría. `autostart.lua` arranca ahora
+  `hyprland-session.target`, que lo activa. Se hace en la misma orden que
+  `import-environment` porque los servicios necesitan `WAYLAND_DISPLAY`, y con `stop`
+  previo para que se reinicien al volver a entrar.
+- **Agente de polkit:** se llamaba a `/usr/lib/polkit-gnome/...`, que no existe en NixOS.
+  Lo sustituye el servicio `hyprpolkitagent`.
+- **hyprlock:** `source` apuntaba a `theme/` y `colors.conf` estaba vacío, por lo que los
+  acentos no tenían color. Los colores del tema viven en
+  `modules/hyprland/themes/cyberdream/colors.conf`. Se quitaron `disable_loading_bar` y
+  `grace`, que ya no existen en hyprlock 0.9.
+- **Retirados:** `prismlauncher` y la plantilla de matugen para kitty. `[templates]` queda
+  vacío porque matugen exige la sección.
