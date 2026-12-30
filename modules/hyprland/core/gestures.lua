@@ -15,12 +15,5 @@ hl.gesture({ fingers = 3, direction = "down", action = "close" })
 hl.gesture({ fingers = 3, direction = "up", action = "fullscreen" })
 
 -- 5. CONTROL DE VOLUMEN (Swipe de 4 dedos)
-hl.config({
-  bind = {
-    -- Swipe 4 dedos hacia arriba (subir volumen)
-    ", swipe:4:u, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+",
-    
-    -- Swipe 4 dedos hacia abajo (bajar volumen)
-    ", swipe:4:d, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-  }
-})
+hl.gesture({ fingers = 4, direction = "up", action = function() hl.dispatch(hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")) end })
+hl.gesture({ fingers = 4, direction = "down", action = function() hl.dispatch(hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")) end })

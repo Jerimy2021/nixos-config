@@ -114,7 +114,7 @@ hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd("quickshell ipc call uiState t
 hl.bind(mainMod .. " + CTRL + SHIFT + ALT + Q", hl.dsp.exit())
 
 -- Volumen
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true, locked = true }) --
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true, locked = true }) --
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true, locked = true }) --
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true }) --
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
@@ -161,9 +161,16 @@ hl.bind(mainMod .. " + ALT + F", hl.dsp.exec_cmd("grimblast --notify copysave sc
 hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("grimblast --notify copysave area"))
 
 -- Pantalla (Zoom) usando strings de bloque literal
-hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.exec_cmd([[hyprctl keyword cursor:zoom_factor $(awk "BEGIN {print $(hyprctl getoption cursor:zoom_factor | grep 'float:' | awk '{print $2}') + 0.5}")]]))
-hl.bind(mainMod .. " + SHIFT + mouse_up", hl.dsp.exec_cmd([[hyprctl keyword cursor:zoom_factor $(awk "BEGIN {print $(hyprctl getoption cursor:zoom_factor | grep 'float:' | awk '{print $2}') - 0.5}")]]))
-hl.bind(mainMod .. " + SHIFT + Z", hl.dsp.exec_cmd("hyprctl keyword cursor:zoom_factor 1"))
+local function zoom(step)
+  return function()
+    local current = hl.get_config("cursor.zoom_factor") or 1
+    hl.config({ cursor = { zoom_factor = math.max(1, math.min(10, current + step)) } })
+  end
+end
+
+hl.bind(mainMod .. " + SHIFT + mouse_down", zoom(0.5))
+hl.bind(mainMod .. " + SHIFT + mouse_up", zoom(-0.5))
+hl.bind(mainMod .. " + SHIFT + Z", function() hl.config({ cursor = { zoom_factor = 1 } }) end)
 
 -- ==============================================================================
 -- 7. ZONAS MÁGICAS (Special Workspaces)

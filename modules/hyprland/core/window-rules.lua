@@ -67,6 +67,7 @@ hl.layer_rule({
 -- asumido (era "waybar" antes de la migración).
 hl.layer_rule({
   match = { namespace = "^(quickshell)$" },
+  no_anim = true,
   blur = true,
   ignore_alpha = 0.1,
   xray = true
