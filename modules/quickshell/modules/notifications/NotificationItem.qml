@@ -10,6 +10,8 @@ Rectangle {
 
     readonly property bool critical: notification ? notification.urgency === NotificationUrgency.Critical : false
     readonly property var actions: NotifServer.visibleActions(notification)
+    readonly property string app: NotifServer.appLabel(notification)
+    readonly property var style: NotifServer.appStyle(app)
 
     height: leaving ? 0 : content.implicitHeight + 20
     radius: 12
@@ -47,6 +49,27 @@ Rectangle {
         anchors.margins: 10
         anchors.leftMargin: 12
         spacing: 2
+
+        Row {
+            spacing: 5
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.style.icon
+                color: root.style.color
+                font.family: Theme.fontIcons
+                font.pixelSize: 13
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.app + " · " + NotifServer.age(root.notification)
+                textFormat: Text.PlainText
+                color: Theme.textMuted
+                font.family: Theme.fontUI
+                font.pixelSize: 11
+            }
+        }
 
         Item {
             width: parent.width

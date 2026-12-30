@@ -65,6 +65,15 @@ Singleton {
             .map(function (c) { return { class: c.class, title: c.title || c.class }; });
     }
 
+    function emptyOn(screen) {
+        var monitor = Hyprland.monitorFor(screen);
+        var workspace = monitor ? monitor.activeWorkspace : null;
+        if (!workspace) return false;
+        return root.clients.every(c => !c.workspace || c.workspace.id !== workspace.id);
+    }
+
+    signal reloaded
+
     function refreshClients() {
         clientsProc.running = true;
     }
@@ -113,6 +122,7 @@ Singleton {
         target: Hyprland
         function onRawEvent(event) {
             var n = event.name;
+            if (n === "configreloaded") root.reloaded();
             if (n.indexOf("workspace") === 0 || n === "openwindow" || n === "closewindow" || n === "movewindow" || n === "focusedmon") {
                 Hyprland.refreshWorkspaces();
             }

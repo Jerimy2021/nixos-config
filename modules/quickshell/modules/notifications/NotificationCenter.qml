@@ -15,14 +15,14 @@ Variants {
         readonly property bool shown: UiState.notifCenterOpen
         readonly property int b: ShellConfig.borderThickness
         readonly property int total: NotifServer.history.length
-        readonly property int apps: NotifServer.groupNames.length
+        readonly property int urgent: NotifServer.itemsFor("Urgentes").length
 
         anchors {
             top: true
             right: true
             bottom: true
         }
-        implicitWidth: ShellConfig.notifWidth + 20
+        implicitWidth: ShellConfig.notifWidth + 40
         color: "transparent"
         visible: shown || hideDelay.running
         exclusiveZone: 0
@@ -44,7 +44,7 @@ Variants {
             rounding: ShellConfig.borderRounding
             width: ShellConfig.notifWidth - win.b
             x: win.width - win.b - width
-            y: win.b + 30 + pr + 8
+            y: win.b + 60
             height: win.height - y - (win.b + pr + ShellConfig.borderRounding)
 
             Item {
@@ -68,7 +68,7 @@ Variants {
                     }
 
                     Text {
-                        text: win.total === 0 ? "Nada pendiente" : win.total + (win.total === 1 ? " pendiente · " : " pendientes · ") + win.apps + (win.apps === 1 ? " app" : " apps")
+                        text: win.total === 0 ? "Nada pendiente" : win.total + (win.total === 1 ? " pendiente" : " pendientes") + (win.urgent > 0 ? " · " + win.urgent + (win.urgent === 1 ? " urgente" : " urgentes") : "")
                         color: Theme.textMuted
                         font.family: Theme.fontUI
                         font.pixelSize: 11
@@ -126,10 +126,10 @@ Variants {
                     spacing: 8
 
                     Repeater {
-                        model: ScriptModel { values: NotifServer.groupNames }
+                        model: NotifServer.categories
 
                         delegate: NotificationGroup {
-                            required property var modelData
+                            required property string modelData
                             name: modelData
                             width: groups.width
                         }

@@ -23,10 +23,10 @@ ShellRoot {
     settings.watchFiles: true
 
     FrameExclusions {}
+    FrameLine {}
     Frame {}
     Bar {}
-    ActiveWindowTab {}
-    CloudCorner {}
+    Island {}
     LauncherPanel {}
     LazyLoader {
         active: ShellConfig.moduleAgenda
@@ -34,7 +34,6 @@ ShellRoot {
     }
     NotificationPopups {}
     NotificationCenter {}
-    NotificationHandle {}
     PowerMenu {}
     HdmiMenu {}
     LazyLoader {
@@ -47,6 +46,7 @@ ShellRoot {
     Discord {}
     GoogleChat {}
     Media {}
+    Cloud {}
 
     // Los singletons pragma Singleton de QML se crean perezosamente en el
     // primer acceso — este QtObject fuerza a WorkspaceSync a existir desde

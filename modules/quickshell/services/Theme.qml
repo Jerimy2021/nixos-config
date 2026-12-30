@@ -22,13 +22,18 @@ Singleton {
     // --- Superficies base (glassmorphism, casi negro) ---
     // Nota: QML interpreta hex de 8 dígitos como #AARRGGBB, no #RRGGBBAA —
     // se usa Qt.rgba(r, g, b, a) en todas partes para evitar esa ambigüedad.
-    readonly property color surface: Qt.rgba(0.039, 0.039, 0.071, 0.87)
-    readonly property color surfaceElevated: Qt.rgba(0.051, 0.051, 0.086, 0.91)
+    readonly property color surface: mix(Qt.rgba(0.039, 0.039, 0.071, 0.87), activeAccent, 0.04)
+    readonly property color surfaceElevated: mix(Qt.rgba(0.051, 0.051, 0.086, 0.91), activeAccent, 0.04)
     readonly property color surfaceHover: Qt.rgba(1, 1, 1, 0.08)
     readonly property color surfaceFaint: Qt.rgba(1, 1, 1, 0.03)
     readonly property color surfaceBorder: Qt.rgba(1, 1, 1, 0.10)
     readonly property color textPrimary: "#f1e6ff"
     readonly property color textMuted: "#b8aecf"
+
+    function mix(base, over, amount) {
+        var k = 1 - amount;
+        return Qt.rgba(base.r * k + over.r * amount, base.g * k + over.g * amount, base.b * k + over.b * amount, base.a);
+    }
 
     function withAlpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);
@@ -52,6 +57,7 @@ Singleton {
 
     readonly property color danger: "#ff6b8b"
     readonly property color textOnDanger: "#3b0614"
+    readonly property color textOnAccent: "#14101c"
     readonly property color warn: "#f9e2af"
     readonly property color ok: "#a6e3a1"
 
@@ -70,12 +76,17 @@ Singleton {
     }
 
     // Acento activo del bar/glow, sincronizado por workspace (ver WorkspaceSync.qml)
-    property color activeAccent: lavender
+    property color accentTarget: lavender
+    property color activeAccent: accentTarget
+    Behavior on activeAccent { ColorAnimation { duration: root.durAccent; easing.type: Easing.InOutQuad } }
 
     // --- Curvas de easing compartidas para que toda animación se sienta igual ---
     readonly property int durFast: 140
     readonly property int durMed: 240
     readonly property int durSlow: 420
+    readonly property int durSpring: 560
+    readonly property int durAccent: 900
+    readonly property list<real> springCurve: [0.3, 1.45, 0.4, 1, 1, 1]
     readonly property int easeOutCubic: Easing.OutCubic
     readonly property int easeOutBack: Easing.OutBack
     readonly property int easeInOutQuad: Easing.InOutQuad

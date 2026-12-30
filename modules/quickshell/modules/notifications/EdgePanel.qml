@@ -8,45 +8,64 @@ Item {
 
     property bool shown: false
     property int rounding: pr
+    property int joint: pr
+    property color outline: "transparent"
     default property alias content: body.data
 
     readonly property int pr: Math.min(ShellConfig.borderRounding, ShellConfig.popoutRounding)
-
-    opacity: shown ? 1 : 0
-    transform: Translate {
-        x: root.shown ? 0 : 40
-        Behavior on x { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
-    }
-
-    Behavior on opacity { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
+    readonly property alias reach: card.width
 
     Rectangle {
-        anchors.fill: parent
+        id: card
+        anchors.right: parent.right
+        width: root.shown ? root.width : 0
+        height: parent.height
         topLeftRadius: root.rounding
         bottomLeftRadius: root.rounding
         color: Theme.surface
+        clip: true
+
+        Behavior on width {
+            NumberAnimation {
+                duration: root.shown ? Theme.durSpring : Theme.durMed
+                easing.type: root.shown ? Easing.BezierSpline : Theme.easeOutCubic
+                easing.bezierCurve: Theme.springCurve
+            }
+        }
 
         MouseArea { anchors.fill: parent }
+
+        Rectangle {
+            width: parent.width + root.rounding
+            height: parent.height
+            radius: root.rounding
+            color: "transparent"
+            border.width: 2
+            border.color: root.outline
+        }
+
+        Item {
+            id: body
+            width: root.width
+            height: root.height
+        }
     }
 
     ConcaveCorner {
-        x: root.width - root.pr
-        y: -root.pr
-        size: root.pr
+        x: root.width - size
+        y: -size
+        size: root.joint
+        visible: card.width > size
         fillColor: Theme.surface
         corner: "tl"
     }
 
     ConcaveCorner {
-        x: root.width - root.pr
+        x: root.width - size
         y: root.height
-        size: root.pr
+        size: root.joint
+        visible: card.width > size
         fillColor: Theme.surface
         corner: "bl"
-    }
-
-    Item {
-        id: body
-        anchors.fill: parent
     }
 }

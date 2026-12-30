@@ -12,6 +12,7 @@ let
         "Logo"
         "Workspaces"
         "Clock"
+        "Alerts"
         "Tray"
         "StatusIcons"
         "Power"
@@ -22,7 +23,7 @@ let
     };
     moduleGap = 10;
     modules = {
-      activeWindow = true;
+      island = true;
       tray = true;
       cloud = true;
       ssh = true;
@@ -37,7 +38,6 @@ let
       width = 390;
       toastWidth = 360;
       toastTimeout = 6000;
-      handle = true;
     };
     launcher = {
       width = 600;

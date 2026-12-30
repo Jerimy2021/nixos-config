@@ -47,7 +47,7 @@ PanelWindow {
         id: card
         x: ShellConfig.barWidth
         y: win.cardTop
-        width: win.cardWidth
+        width: win.shown ? win.cardWidth : 0
         height: win.cardHeight
         topLeftRadius: 0
         bottomLeftRadius: 0
@@ -56,12 +56,13 @@ PanelWindow {
         color: Theme.surface
         clip: true
 
-        opacity: win.shown ? 1 : 0
-        scale: win.shown ? 1 : 0.95
-        transformOrigin: Item.Left
-
-        Behavior on opacity { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
-        Behavior on scale { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutBack } }
+        Behavior on width {
+            NumberAnimation {
+                duration: win.shown ? Theme.durSpring : Theme.durMed
+                easing.type: win.shown ? Easing.BezierSpline : Theme.easeOutCubic
+                easing.bezierCurve: Theme.springCurve
+            }
+        }
         Behavior on height { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutCubic } }
         Behavior on color { ColorAnimation { duration: Theme.durSlow } }
 
@@ -69,11 +70,14 @@ PanelWindow {
 
         Column {
             id: contentColumn
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 16
+            x: 16
+            y: win.shown ? 16 : 34
+            width: win.cardWidth - 32
             spacing: 10
+            opacity: win.shown ? 1 : 0
+
+            Behavior on y { SpringAnim {} }
+            Behavior on opacity { NumberAnimation { duration: Theme.durMed } }
         }
     }
 
@@ -83,7 +87,7 @@ PanelWindow {
         size: win.pr
         fillColor: Theme.surface
         corner: "tr"
-        visible: win.shown
+        visible: card.width > win.pr
     }
     ConcaveCorner {
         x: ShellConfig.barWidth
@@ -91,7 +95,7 @@ PanelWindow {
         size: win.pr
         fillColor: Theme.surface
         corner: "br"
-        visible: win.shown
+        visible: card.width > win.pr
     }
 
     mask: Region {

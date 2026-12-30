@@ -1,10 +1,23 @@
 import QtQuick
+import Quickshell
 import qs.services
+import qs.components
 
 Item {
     id: root
     implicitWidth: 28
     implicitHeight: pill.height
+
+    function originOf(id) {
+        var window = root.QsWindow.window;
+        if (!window || !window.screen) return "0.5,0.5";
+        var index = Math.max(0, Math.min(8, id - 1));
+        var at = column.mapToItem(null, column.width / 2, index * 15 + 13);
+        return (at.x / window.screen.width).toFixed(4) + "," + (1 - at.y / window.screen.height).toFixed(4);
+    }
+
+    Component.onCompleted: WorkspaceSync.dots = root
+    Component.onDestruction: if (WorkspaceSync.dots === root) WorkspaceSync.dots = null
 
     Rectangle {
         id: pill
@@ -35,11 +48,12 @@ Item {
                     radius: 4
                     color: isActive ? Theme.activeAccent : (isOccupied ? Theme.textMuted : Qt.rgba(1, 1, 1, 0.12))
 
-                    Behavior on height { NumberAnimation { duration: Theme.durMed; easing.type: Theme.easeOutBack } }
+                    Behavior on height { SpringAnim {} }
                     Behavior on color { ColorAnimation { duration: Theme.durMed } }
 
                     MouseArea {
                         anchors.fill: parent
+                        anchors.margins: -4
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Hypr.focusWorkspace(dot.wsId)
                     }

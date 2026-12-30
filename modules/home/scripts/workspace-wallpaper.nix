@@ -8,7 +8,8 @@ pkgs.writeShellScriptBin "workspace-wallpaper" ''
   PROMPT_PALETTE=${import ./prompt-palette.nix { inherit pkgs; }}/bin/prompt-palette
   MKTEMP=${pkgs.coreutils}/bin/mktemp
   WALLPAPER="$1"
-  TRANSITION_TYPE="''${2:-wipe}"
+  TRANSITION_TYPE="''${2:-grow}"
+  TRANSITION_POS="''${3:-0.5,0.5}"
   CACHE_DIR="$HOME/.cache/quickshell"
   PALETTE_FILE="$CACHE_DIR/palette.json"
   FM_PALETTE_FILE="$CACHE_DIR/filemanager-palette.json"
@@ -21,8 +22,8 @@ pkgs.writeShellScriptBin "workspace-wallpaper" ''
   "$AWWW" img "$WALLPAPER" \
       --transition-type "$TRANSITION_TYPE" \
       --transition-angle 30 \
-      --transition-pos 0.5,0.5 \
-      --transition-duration 0.65 \
+      --transition-pos "$TRANSITION_POS" \
+      --transition-duration 0.9 \
       --transition-fps 60
 
   "$PROMPT_PALETTE" "$WALLPAPER" >/dev/null 2>&1 &

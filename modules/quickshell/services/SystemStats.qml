@@ -26,12 +26,11 @@ Singleton {
 
     Timer {
         interval: 6000
-        running: true
+        running: UiState.agendaOpen
         repeat: true
+        triggeredOnStart: true
         onTriggered: root.refresh()
     }
-
-    Component.onCompleted: root.refresh()
 
     Process {
         id: proc

@@ -8,10 +8,10 @@ Rectangle {
     required property string name
 
     readonly property var items: NotifServer.itemsFor(name)
-    readonly property var style: NotifServer.appStyle(name)
+    readonly property var style: NotifServer.categoryStyle(name)
     readonly property bool collapsed: !!NotifServer.collapsed[name]
 
-    height: header.height + (collapsed ? 0 : list.implicitHeight + 10)
+    height: header.height + (collapsed || items.length === 0 ? 0 : list.implicitHeight + 10)
     radius: 18
     color: Theme.surfaceHover
     clip: true
@@ -67,6 +67,7 @@ Rectangle {
             }
 
             Rectangle {
+                visible: root.items.length > 0
                 anchors.verticalCenter: parent.verticalCenter
                 width: count.implicitWidth + 14
                 height: 17
@@ -85,6 +86,7 @@ Rectangle {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.items.length > 0
                 text: "\u{e5cf}"
                 rotation: root.collapsed ? -90 : 0
                 color: Theme.textMuted
@@ -99,7 +101,7 @@ Rectangle {
             anchors.right: clearButton.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            text: NotifServer.age(root.items[0])
+            text: root.items.length > 0 ? NotifServer.age(root.items[0]) : "Nada pendiente"
             color: Theme.textMuted
             font.family: Theme.fontUI
             font.pixelSize: 11
@@ -113,6 +115,7 @@ Rectangle {
             implicitWidth: 26
             implicitHeight: 26
             iconSize: 16
+            visible: root.items.length > 0
             onClicked: NotifServer.clearGroup(root.name)
         }
     }

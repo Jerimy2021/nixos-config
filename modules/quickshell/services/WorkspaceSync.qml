@@ -70,27 +70,20 @@ Singleton {
         if (root.wallpapers.length === 0) return "";
         var first = Object.keys(root.randomAssignments).length === 0;
         var login = loginWallpaper.text().trim();
-        var pick = first && root.wallpapers.indexOf(login) !== -1 ? login : root.wallpapers[Math.floor(Math.random() * root.wallpapers.length)];
+        var used = Object.values(root.randomAssignments).concat(Object.values(root.overrides));
+        var unused = root.wallpapers.filter(w => used.indexOf(w) === -1);
+        var free = unused.length > 0 ? unused : root.wallpapers;
+        var pick = first && root.wallpapers.indexOf(login) !== -1 ? login : free[Math.floor(Math.random() * free.length)];
         var copy = Object.assign({}, root.randomAssignments);
         copy[id] = pick;
         root.randomAssignments = copy;
         return pick;
     }
 
-    // Hito 004 follow-up 15 (pedido explícito: "animación de transición
-    // distinta por workspace, hasheando el id contra los tipos
-    // disponibles"). Lista deliberadamente sin "none"/"simple"/"fade"/"any"/
-    // "random" — esos son variantes sutiles o literalmente aleatorias, no
-    // aportan la sensación de "cada workspace se siente distinto" que pide
-    // esto; los 8 elegidos son todos visualmente reconocibles entre sí.
-    // Hash simple (no criptográfico, no hace falta) — determinista: el
-    // mismo id siempre cae en el mismo tipo, a diferencia de
-    // randomAssignments arriba que sí es al azar pero cacheado.
-    readonly property var transitionTypes: ["grow", "wipe", "outer", "wave", "left", "right", "top", "bottom", "center"]
+    property var dots: null
 
-    function transitionTypeFor(id) {
-        var n = root.transitionTypes.length;
-        return root.transitionTypes[((id - 1) % n + n) % n];
+    function originFor(id) {
+        return root.dots ? root.dots.originOf(id) : "0.5,0.5";
     }
 
     function setWallpaperForCurrent(path) {
@@ -110,7 +103,7 @@ Singleton {
     // de workspace esperando a matugen.
     function applyAccent(id) {
         var derived = WallpaperPalette.colorFor(wallpaperFor(id));
-        Theme.activeAccent = derived !== undefined ? derived : Theme.coreAccentFor(id);
+        Theme.accentTarget = derived !== undefined ? derived : Theme.coreAccentFor(id);
     }
 
     // Hito 005 (ver NIXOS_FILEMANAGER_HITO05_PLAN.md §3.2): nixfm corre en
@@ -141,7 +134,7 @@ Singleton {
     // jq simplemente no aporta esas claves — PaletteWatcher.cpp tiene sus
     // propios defaults cream para ese caso, igual que ya hacía con accent.
     function writeActiveAccent() {
-        var hex = root.colorToHex(Theme.activeAccent);
+        var hex = root.colorToHex(Theme.accentTarget);
         var wallpaper = root.wallpaperFor(Hypr.activeId);
         var script =
             "mkdir -p \"$HOME/.cache/quickshell\"; " +
@@ -160,16 +153,32 @@ Singleton {
         id: accentProc
     }
 
+    function paintBorders() {
+        var accent = root.colorToHex(Theme.accentTarget).slice(1);
+        var light = root.colorToHex(Theme.mix(Theme.accentTarget, Qt.rgba(1, 1, 1, 1), 0.55)).slice(1);
+        Quickshell.execDetached(["hyprctl", "eval",
+            "hl.config({ general = { col = { active_border = { colors = { \"rgba(" + accent + "ff)\", \"rgba(" + light + "ff)\" }, angle = 45 } } }, " +
+            "decoration = { shadow = { color = \"rgba(" + accent + "66)\" } } })"]);
+    }
+
+    Connections {
+        target: Hypr
+        function onReloaded() { root.paintBorders(); }
+    }
+
     Connections {
         target: Theme
-        function onActiveAccentChanged() { root.writeActiveAccent(); }
+        function onAccentTargetChanged() {
+            root.writeActiveAccent();
+            root.paintBorders();
+        }
     }
 
     function syncTo(id) {
         root.applyAccent(id);
         if (id === lastId) return;
         lastId = id;
-        proc.command = ["workspace-wallpaper", wallpaperFor(id), transitionTypeFor(id)];
+        proc.command = ["workspace-wallpaper", wallpaperFor(id), "grow", originFor(id)];
         proc.running = true;
     }
 
@@ -191,5 +200,8 @@ Singleton {
         function onCacheChanged() { root.applyAccent(Hypr.activeId); }
     }
 
-    Component.onCompleted: syncTo(Hypr.activeId)
+    Component.onCompleted: {
+        syncTo(Hypr.activeId);
+        paintBorders();
+    }
 }

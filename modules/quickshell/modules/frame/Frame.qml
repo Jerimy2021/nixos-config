@@ -27,11 +27,13 @@ Variants {
         readonly property int b: ShellConfig.borderThickness
         readonly property int barW: ShellConfig.barWidth
         readonly property int r: ShellConfig.borderRounding
+        readonly property int sideWidth: ShellConfig.moduleIsland ? Math.max(0, (win.width - win.barW - win.b) / 2 - 200) : win.width - win.barW
         readonly property color frameColor: Theme.surface
 
         mask: Region {
-            Region { x: 0; y: 0; width: win.width; height: win.b }
-            Region { x: 0; y: win.height - win.b; width: win.width; height: win.b }
+            Region { x: win.barW; y: 0; width: win.sideWidth; height: win.b }
+            Region { x: win.width - win.sideWidth; y: 0; width: win.sideWidth; height: win.b }
+            Region { x: win.barW; y: win.height - win.b; width: win.width - win.barW; height: win.b }
             Region { x: win.width - win.b; y: 0; width: win.b; height: win.height }
             Region { x: win.barW; y: win.b; width: win.r; height: win.r }
             Region { x: win.width - win.b - win.r; y: win.b; width: win.r; height: win.r }
@@ -40,23 +42,23 @@ Variants {
         }
 
         Rectangle {
-            x: 0; y: 0
-            width: win.width
+            x: win.barW; y: 0
+            width: win.width - win.barW
             height: win.b
             color: win.frameColor
             Behavior on color { ColorAnimation { duration: Theme.durSlow } }
         }
         Rectangle {
-            x: 0; y: win.height - win.b
-            width: win.width
+            x: win.barW; y: win.height - win.b
+            width: win.width - win.barW
             height: win.b
             color: win.frameColor
             Behavior on color { ColorAnimation { duration: Theme.durSlow } }
         }
         Rectangle {
-            x: win.width - win.b; y: 0
+            x: win.width - win.b; y: win.b
             width: win.b
-            height: win.height
+            height: win.height - 2 * win.b
             color: win.frameColor
             Behavior on color { ColorAnimation { duration: Theme.durSlow } }
         }
@@ -84,6 +86,14 @@ Variants {
             size: win.r
             fillColor: win.frameColor
             corner: "tl"
+        }
+
+        FrameGlow {
+            x: win.barW
+            y: win.b
+            width: win.width - win.barW - win.b
+            height: win.height - 2 * win.b
+            radius: win.r
         }
     }
 }

@@ -10,21 +10,34 @@ Singleton {
     property list<var> history: []
     property var arrivals: ({})
     property var collapsed: ({})
-    property var toast: null
-    property bool toastShown: false
-    property bool toastHovered: false
-    property real toastProgress: 1
+    property list<var> toasts: []
+    property int toastSerial: 0
+    property int unread: 0
     property bool dndEnabled: false
     property int dndDuration: 0
     property double now: Date.now()
 
-    readonly property var groupNames: {
-        var names = [];
-        for (var i = 0; i < root.history.length; i++) {
-            var name = root.appLabel(root.history[i]);
-            if (names.indexOf(name) === -1) names.push(name);
-        }
-        return names;
+    readonly property var categories: ["Urgentes", "Mensajes", "Sistema"]
+    readonly property var systemApps: ["sistema", "agenda", "grimblast", "grim", "networkmanager", "network", "nm-applet", "blueman", "bluetooth", "udiskie", "hyprland", "nixos", "spotify", "power"]
+    readonly property bool hasUrgent: root.history.some(n => root.categoryOf(n) === "Urgentes")
+    readonly property bool urgentToast: root.toasts.some(t => t.sticky)
+
+    signal arrived
+    signal toastClosed(int key)
+
+    function categoryOf(n) {
+        if (n && n.urgency === NotificationUrgency.Critical) return "Urgentes";
+        return root.systemApps.indexOf(root.appLabel(n).toLowerCase()) === -1 ? "Mensajes" : "Sistema";
+    }
+
+    function categoryStyle(name) {
+        if (name === "Urgentes") return { icon: "\u{e645}", color: Theme.danger };
+        if (name === "Mensajes") return { icon: "\u{e0b7}", color: Theme.googleChat };
+        return { icon: "\u{e8b8}", color: Theme.textPrimary };
+    }
+
+    function interrupts(n) {
+        return root.categoryOf(n) !== "Sistema" || n.transient || n.appName === "Agenda" || root.visibleActions(n).length > 0;
     }
 
     function appLabel(n) {
@@ -45,7 +58,7 @@ Singleton {
     }
 
     function itemsFor(name) {
-        return root.history.filter(n => root.appLabel(n) === name);
+        return root.history.filter(n => root.categoryOf(n) === name);
     }
 
     function cleanBody(n) {
@@ -90,10 +103,8 @@ Singleton {
         var copy = Object.assign({}, root.arrivals);
         delete copy[n.id];
         root.arrivals = copy;
-        if (root.toast && root.toast.source === n) {
-            root.toast = Object.assign({}, root.toast, { source: null });
-            root.hideToast();
-        }
+        root.unread = Math.min(root.unread, root.history.length);
+        root.toasts.filter(t => t.source === n).forEach(t => root.toastClosed(t.key));
     }
 
     function dismiss(n) {
@@ -110,7 +121,8 @@ Singleton {
 
     function showToast(n) {
         var name = root.appLabel(n);
-        root.toast = {
+        var toast = {
+            key: root.toastSerial,
             source: n,
             app: name,
             style: root.appStyle(name),
@@ -118,25 +130,43 @@ Singleton {
             body: root.cleanBody(n),
             sticky: n.urgency === NotificationUrgency.Critical
         };
-        root.toastShown = true;
-        root.toastProgress = 1;
-        toastTimer.stop();
-        if (!root.toast.sticky) toastTimer.start();
+        root.toastSerial = root.toastSerial + 1;
+        var sticky = root.toasts.filter(t => t.sticky);
+        var passing = root.toasts.filter(t => !t.sticky);
+        var next = toast.sticky ? [toast].concat(sticky, passing) : sticky.concat([toast], passing);
+        root.toasts = next.slice(0, 4);
+        next.slice(4).forEach(t => root.expire(t));
     }
 
-    function hideToast() {
-        toastTimer.stop();
-        root.toastShown = false;
-        root.toastHovered = false;
-        var n = root.toast ? root.toast.source : null;
-        if (n && n.transient) n.expire();
+    function closeToast(key) {
+        root.toastClosed(key);
+    }
+
+    function closeToasts() {
+        root.toasts.forEach(t => root.toastClosed(t.key));
+    }
+
+    function attend(key) {
+        var toast = root.toasts.find(t => t.key === key);
+        if (toast && root.history.indexOf(toast.source) !== -1) toast.source.dismiss();
+        else root.toastClosed(key);
+    }
+
+    function dropToast(key) {
+        var toast = root.toasts.find(t => t.key === key);
+        root.toasts = root.toasts.filter(t => t.key !== key);
+        if (toast) root.expire(toast);
+    }
+
+    function expire(toast) {
+        if (toast.source && toast.source.transient) toast.source.expire();
     }
 
     function enableDnd(durationMs) {
         dndTimer.stop();
         root.dndEnabled = true;
         root.dndDuration = durationMs;
-        root.hideToast();
+        root.closeToasts();
         if (durationMs > 0) {
             dndTimer.interval = durationMs;
             dndTimer.start();
@@ -165,21 +195,12 @@ Singleton {
         onTriggered: root.now = Date.now()
     }
 
-    NumberAnimation {
-        id: toastTimer
-        target: root
-        property: "toastProgress"
-        from: 1
-        to: 0
-        duration: ShellConfig.toastTimeout
-        paused: running && root.toastHovered
-        onFinished: root.hideToast()
-    }
-
     Connections {
         target: UiState
         function onNotifCenterOpenChanged() {
-            if (UiState.notifCenterOpen) root.hideToast();
+            if (!UiState.notifCenterOpen) return;
+            root.closeToasts();
+            root.unread = 0;
         }
     }
 
@@ -206,9 +227,14 @@ Singleton {
                 var copy = [notification].concat(root.history);
                 root.history = copy.slice(0, 50);
                 copy.slice(50).forEach(n => n.dismiss());
+
+                if (!notification.lastGeneration && !UiState.notifCenterOpen) {
+                    root.unread = root.unread + 1;
+                    root.arrived();
+                }
             }
 
-            if (!silent) root.showToast(notification);
+            if (!silent && root.interrupts(notification)) root.showToast(notification);
         }
     }
 }
