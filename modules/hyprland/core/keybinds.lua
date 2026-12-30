@@ -48,6 +48,9 @@ hl.bind(mainMod .. " + K", hl.dsp.layout("swapsplit"))                 -- Interc
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle()) -- Agrupar ventanas (Tabbed)
 hl.bind(mainMod .. " + ALT + right", hl.dsp.group.next())
 hl.bind(mainMod .. " + ALT + left", hl.dsp.group.prev())
+for i = 1, 9 do
+  hl.bind(mainMod .. " + ALT + " .. i, hl.dsp.group.active({ index = i }))
+end
 
 -- Función Lambda (Múltiples acciones en un solo atajo) para ALT+Tab
 hl.bind("ALT + Tab", function()

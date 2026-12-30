@@ -156,8 +156,12 @@ Singleton {
     function paintBorders() {
         var accent = root.colorToHex(Theme.accentTarget).slice(1);
         var light = root.colorToHex(Theme.mix(Theme.accentTarget, Qt.rgba(1, 1, 1, 1), 0.55)).slice(1);
+        var border = "{ colors = { \"rgba(" + accent + "ff)\", \"rgba(" + light + "ff)\" }, angle = 45 }";
+        var tab = "\"rgba(" + accent + "ff)\"";
         Quickshell.execDetached(["hyprctl", "eval",
-            "hl.config({ general = { col = { active_border = { colors = { \"rgba(" + accent + "ff)\", \"rgba(" + light + "ff)\" }, angle = 45 } } }, " +
+            "hl.config({ general = { col = { active_border = " + border + " } }, " +
+            "group = { col = { border_active = " + border + ", border_locked_active = " + border + " }, " +
+            "groupbar = { col = { active = " + tab + ", locked_active = " + tab + " } } }, " +
             "decoration = { shadow = { color = \"rgba(" + accent + "66)\" } } })"]);
     }
 

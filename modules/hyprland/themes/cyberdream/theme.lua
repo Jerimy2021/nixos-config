@@ -49,5 +49,39 @@ hl.config({
       color = "rgba(cba6f788)",      -- Brillo dorado intenso (Foco)
       color_inactive = "rgba(00000000)" -- Se apaga al perder foco
     }
+  },
+
+  group = {
+    col = {
+      border_active = "rgba(cba6f7ff)",
+      border_inactive = "rgba(333333aa)",
+      border_locked_active = "rgba(cba6f7ff)",
+      border_locked_inactive = "rgba(333333aa)"
+    },
+    groupbar = {
+      height = 1,
+      indicator_height = 32,
+      indicator_gap = 0,
+      text_offset = -16,
+      text_padding = 14,
+      gaps_in = 6,
+      gaps_out = 7,
+      keep_upper_gap = false,
+      rounding = 11,
+      round_only_edges = false,
+      blur = true,
+      font_family = "Rubik",
+      font_size = 14,
+      font_weight_active = "semibold",
+      font_weight_inactive = "normal",
+      text_color = "rgba(14101cff)",
+      text_color_inactive = "rgba(d8cfe6ff)",
+      col = {
+        active = "rgba(cba6f7ff)",
+        inactive = "rgba(12121cc8)",
+        locked_active = "rgba(cba6f7ff)",
+        locked_inactive = "rgba(12121cc8)"
+      }
+    }
   }
 })

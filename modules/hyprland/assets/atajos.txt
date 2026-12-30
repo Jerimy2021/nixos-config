@@ -12,6 +12,7 @@
 <b><span foreground="#a6e3a1">SUPER + K</span></b>   Intercambiar División
 <b><span foreground="#a6e3a1">SUPER + G</span></b>   Agrupar Ventanas
 <b><span foreground="#a6e3a1">SUPER + ALT + ←/→</span></b>   Cambiar Pestaña del Grupo
+<b><span foreground="#a6e3a1">SUPER + ALT + 1..9</span></b>   Ir a la Pestaña del Grupo
 <b><span foreground="#a6e3a1">ALT + TAB</span></b>   Ciclar Ventanas
 <b><span foreground="#89dceb">SUPER + V</span></b>   Historial Portapapeles
 <b><span foreground="#89dceb">CTRL + TAB</span></b>   Menú de Ventanas

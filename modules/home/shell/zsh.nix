@@ -37,6 +37,18 @@
         ZSH_HIGHLIGHT_STYLES[alias]='fg=magenta,bold'
         ZSH_HIGHLIGHT_STYLES[builtin]='fg=cyan,bold'
         ZSH_HIGHLIGHT_STYLES[function]='fg=blue,bold'
+
+        if [[ $TERM != dumb && $TERM != linux ]]; then
+          title_folder() { printf '\e]0;%s\a' "''${(%):-%~}" }
+          title_command() {
+            setopt local_options extended_glob
+            local name="''${1[(wr)^(*=*|sudo|-*)]:t}"
+            printf '\e]0;%s · %s\a' "''${(V)name%;}" "''${(%):-%1~}"
+          }
+          autoload -Uz add-zsh-hook
+          add-zsh-hook precmd title_folder
+          add-zsh-hook preexec title_command
+        fi
       '')
     ];
   };
