@@ -27,7 +27,7 @@ let
   ];
 in
 {
-  xdg.configFile."nvim".source = inputs.nvim-config;
+  imports = [ "${inputs.nvim-config}/nix/home.nix" ];
 
   xdg.desktopEntries.nvim-foot = {
     name = "Neovim (Foot)";

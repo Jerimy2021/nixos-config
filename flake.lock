@@ -75,11 +75,11 @@
     "nvim-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1796508722,
-        "narHash": "sha256-uu8lYPnAS5Rdt5jzI/ODjJRcVXzn2Xh3aQYQ6qXRvas=",
+        "lastModified": 1798689651,
+        "narHash": "sha256-8qgTGnZeL4Mi9FmDKMvvN0IAHy9WBtYBHDeCnJf6TCY=",
         "owner": "Jerimy2021",
         "repo": "nvim-config",
-        "rev": "3b89dd19fe7f22f3096ce219c6703ba276591e7e",
+        "rev": "3e49744a2f11f3f7480b0acfc80a85904ba332b7",
         "type": "github"
       },
       "original": {
