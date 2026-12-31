@@ -60,8 +60,18 @@ Singleton {
         function togglePowerMenu(): void { root.togglePowerMenu(); }
         function toggleLauncher(mode: string): void { root.toggleLauncher(mode); }
         function toggleAgenda(): void { root.toggleAgenda(); }
-        function toggleNightLight(): void { NightLight.toggle(); }
-        function toggleCaffeine(): void { Caffeine.toggle(); }
+        function toggleNightLight(): void {
+            NightLight.toggle();
+            Osd.notice("\u{e51c}", NightLight.active ? "Luz nocturna activada" : "Luz nocturna apagada", NightLight.active);
+        }
+        function toggleCaffeine(): void {
+            Caffeine.toggle();
+            Osd.notice("\u{efef}", Caffeine.active ? "La pantalla no se apagará" : "Suspensión normal", Caffeine.active);
+        }
+        function toggleDnd(): void {
+            NotifServer.toggleDnd();
+            Osd.notice(NotifServer.dndEnabled ? "\u{e7f6}" : "\u{e7f5}", NotifServer.dndEnabled ? "No molestar activado" : "Avisos activados", NotifServer.dndEnabled);
+        }
         function randomWallpaper(): void { Launcher.randomWallpaper(); }
         function toggleHdmiMenu(): void { root.toggleHdmiMenu(); }
         function toggleNetworkMenu(): void { root.toggleNetworkMenu(); }

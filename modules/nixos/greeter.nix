@@ -96,6 +96,7 @@ let
   lock = pkgs.writeShellScriptBin "atmosfera-bloqueo" ''
     ${environment}
     export ATMOSFERA_PAM=hyprlock
+    [ -e /etc/pam.d/atmosfera-huella ] && export ATMOSFERA_HUELLA=atmosfera-huella
     exec 9> "$XDG_RUNTIME_DIR/atmosfera-bloqueo.lock"
     ${pkgs.util-linux}/bin/flock -n 9 || exit 0
     ${quickshell} -p ${theme}/bloqueo.qml || ${lib.getExe pkgs.hyprlock}

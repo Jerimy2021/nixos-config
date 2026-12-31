@@ -36,6 +36,16 @@ Singleton {
         "nixfm": "SUPER + E"
     })
 
+    readonly property var shortcutIcons: ({
+        "Aplicaciones": "\u{e5c3}",
+        "Ventanas": "\u{e069}",
+        "Pestañas": "\u{e8d8}",
+        "Workspaces": "\u{ea0f}",
+        "Escritorio": "\u{e30c}",
+        "Capturas": "\u{e412}",
+        "Música": "\u{e405}"
+    })
+
     readonly property var parsed: {
         var q = root.query;
         if (q.startsWith("=")) return { mode: "calc", arg: q.slice(1).trim() };
@@ -78,7 +88,7 @@ Singleton {
         case "proyecto": return root.projects.filter(p => root.matches(p.sub, root.arg)).slice(0, 60);
         case "clip": return root.clips.filter(c => root.matches(c.title, root.arg)).slice(0, 100);
         case "ventanas": return root.windowResults(root.arg);
-        case "atajos": return root.shortcuts.filter(s => root.matches(s.title + " " + s.kbd, root.arg));
+        case "atajos": return root.shortcuts.filter(s => root.matches(s.title + " " + s.sub + " " + s.kbd, root.arg));
         case "emoji": return root.emojiResults(root.arg);
         case "enlaces": return root.links.filter(l => root.matches(l.title, root.arg));
         }
@@ -199,6 +209,7 @@ Singleton {
         if (mode === "clip") clipProc.running = true;
         else if (mode === "proyecto") projectProc.running = true;
         else if (mode === "ventanas") Hypr.refreshClients();
+        else if (mode === "atajos") shortcutProc.running = true;
         else if (mode === "wallpaper") wallpaperProc.running = true;
     }
 
@@ -320,15 +331,19 @@ Singleton {
         }
     }
 
-    FileView {
-        path: root.home + "/.config/hypr/assets/atajos.txt"
-        onLoaded: {
-            root.shortcuts = text().split("\n").map(line => line.match(/>([^<>]+)<\/span><\/b>\s*(.+)$/)).filter(m => m).map(m => ({
-                icon: "\u{e312}",
-                title: m[2].trim(),
-                sub: "",
-                kbd: m[1].trim()
-            }));
+    Process {
+        id: shortcutProc
+        command: ["hyprctl", "binds", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var seen = {};
+                root.shortcuts = JSON.parse(text).filter(b => b.has_description && !seen[b.description] && (seen[b.description] = true)).map(b => b.description.split(" | ")).filter(p => p.length === 3).map(p => ({
+                    icon: root.shortcutIcons[p[0]] || "\u{e312}",
+                    title: p[2],
+                    sub: p[0],
+                    kbd: p[1]
+                }));
+            }
         }
     }
 

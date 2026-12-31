@@ -15,6 +15,7 @@ FocusScope {
     property bool mayus: false
     property int bateria: -1
     property bool cargando: false
+    property string huella: ""
 
     property string estado: "reposo"
     property string aviso: ""
@@ -28,6 +29,12 @@ FocusScope {
     readonly property real u: Math.min(width / 1920, height / 1080) || 1
     readonly property real t: Math.max(u, 0.86)
     readonly property int largo: ahorro ? 0 : 420
+    readonly property color tonoHuella: huella === "mal" ? "#ff6b8b" : acento
+    readonly property string textoHuella: ({
+        lista: "Pon el dedo en el lector",
+        mal: "Huella no reconocida",
+        agotada: "Usa tu contraseña"
+    })[huella] || ""
 
     signal enviada(string clave)
     signal energia(string accion)
@@ -193,6 +200,23 @@ FocusScope {
         Behavior on opacity { SequentialAnimation { PauseAnimation { duration: p.activa && !p.ahorro ? ap.orden * 50 : 0 } NumberAnimation { duration: p.ahorro ? 140 : 240; easing.type: Easing.OutCubic } } }
     }
 
+    Pildora {
+        anchors { left: columna.left; bottom: columna.bottom }
+        width: invita.width + 44 * p.t
+        opacity: p.estado === "reposo" && p.huella !== "" ? 1 : 0
+        visible: opacity > 0
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: p.textoHuella
+        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Row {
+            id: invita
+            anchors.centerIn: parent
+            spacing: 12 * p.t
+            Text { anchors.verticalCenter: parent.verticalCenter; text: "fingerprint"; color: p.tonoHuella; font { family: "Atmosfera Iconos"; pixelSize: 30 * p.t } }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: p.textoHuella; color: p.huella === "mal" ? p.tonoHuella : "#f1e6ff"; font { family: "Rubik"; pixelSize: 19 * p.t; weight: Font.Medium } }
+        }
+    }
+
     Column {
         id: columna
         anchors { left: parent.left; leftMargin: 322 * p.u; bottom: parent.bottom; bottomMargin: 84 * p.u }
@@ -241,7 +265,14 @@ FocusScope {
                     Text { anchors.verticalCenter: parent.verticalCenter; text: p.usuario; textFormat: Text.PlainText; color: "#f1e6ff"; font { family: "Rubik"; pixelSize: 24 * p.t; weight: Font.Medium } }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: p.estado === "verificando" ? "Comprobando la contraseña…" : p.bloqueo ? "Sesión bloqueada" : "Inicia sesión en Hyprland"
+                        visible: p.huella !== "" && p.estado !== "verificando"
+                        text: "fingerprint"
+                        color: p.tonoHuella
+                        font { family: "Atmosfera Iconos"; pixelSize: 26 * p.t }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: p.estado === "verificando" ? "Comprobando la contraseña…" : p.textoHuella ? p.textoHuella : p.bloqueo ? "Sesión bloqueada" : "Inicia sesión en Hyprland"
                         color: "#b8aecf"
                         font { family: "Rubik"; pixelSize: 17 * p.t }
                     }

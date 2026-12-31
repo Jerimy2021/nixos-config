@@ -2,6 +2,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos
+    ../../modules/nixos/fingerprint.nix
   ];
 
   networking.hostName = "thinkpad-p51";

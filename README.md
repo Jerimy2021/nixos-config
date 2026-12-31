@@ -41,7 +41,7 @@ Configuración personal de escritorio, 100% declarativa, gestionada con **Nix Fl
     ├── hyprland/
     │   ├── core/                      # env, monitors, inputs, keybinds, window-rules, behavior
     │   ├── themes/                    # Presets de tema (activo: cyberdream)
-    │   └── assets/                    # atajos.txt, quicklinks.txt (texto plano, editable a mano)
+    │   └── assets/                    # quicklinks.txt (texto plano, editable a mano)
     ├── quickshell/
     │   ├── shell.qml                  # Entry point
     │   ├── modules/                   # bar, wallpaper, notifications, hdmi, polkit

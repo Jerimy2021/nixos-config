@@ -1,0 +1,21 @@
+return function(keys)
+  local bind = keys.section("Aplicaciones")
+  local run, panel = keys.run, keys.panel
+
+  bind("SUPER + Return", "Terminal", run("foot"))
+  bind("SUPER + B", "Navegador", run("firefox"))
+  bind("SUPER + E", "Archivos", run("nixfm"))
+  bind("SUPER + Escape", "Monitor del sistema", run("foot -e btop"))
+  bind("SUPER + D", "Buscar aplicaciones", panel("toggleLauncher apps"))
+  bind("SUPER + SHIFT + D", "Buscar aplicaciones con rofi", run("rofi -show drun -theme ~/.config/rofi/rofi-border.rasi"))
+  bind("SUPER + W", "Ventanas abiertas", panel("toggleLauncher ventanas"), { shown = "SUPER + W · CTRL + TAB" })
+  bind("CTRL + Tab", nil, panel("toggleLauncher ventanas"))
+  bind("SUPER + V", "Portapapeles", panel("toggleLauncher clip"))
+  bind("SUPER + C", "Copiar un color de la pantalla", run("hyprpicker -a"))
+  bind("SUPER + CTRL + E", "Emojis", panel("toggleLauncher emoji"))
+  bind("SUPER + CTRL + C", "Calculadora", panel("toggleLauncher calc"))
+  bind("SUPER + CTRL + P", "Proyectos", panel("toggleLauncher proyecto"))
+  bind("SUPER + CTRL + U", "Enlaces rápidos", panel("toggleLauncher enlaces"))
+  bind("SUPER + CTRL + right", "Claude Code y terminal", run("sidepad-toggle"), { shown = "SUPER + CTRL + ←/→" })
+  bind("SUPER + CTRL + left", nil, run("sidepad-toggle"))
+end

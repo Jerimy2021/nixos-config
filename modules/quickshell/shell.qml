@@ -9,6 +9,7 @@ import qs.modules.launcher
 import qs.modules.agenda
 import qs.modules.notifications
 import qs.modules.hdmi
+import qs.modules.osd
 import qs.modules.polkit
 import qs.config
 import qs.modules.bar.popouts
@@ -36,6 +37,7 @@ ShellRoot {
     NotificationCenter {}
     PowerMenu {}
     HdmiMenu {}
+    OsdPill {}
     LazyLoader {
         active: ShellConfig.modulePolkit
         PolkitDialog {}
