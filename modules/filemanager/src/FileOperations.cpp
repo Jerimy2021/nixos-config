@@ -100,16 +100,9 @@ void FileOperations::openTerminalHere(const QUrl &folder)
 
 void FileOperations::openSidepadHere(const QUrl &folder)
 {
-    // sidepad-toggle (ver scripts.nix — argumento $1 agregado esta
-    // ronda) solo usa esta carpeta para ventanas NUEVAS; si el sidepad
-    // claude/term ya existe, esto simplemente lo muestra/oculta como
-    // siempre — una limitación real del script reusado, no de este
-    // wrapper, documentada en docs §11 en vez de forzar un cd por fuera
-    // (que requeriría inyectar texto en una shell ya corriendo, fuera de
-    // alcance de esta ronda).
     auto *proc = new QProcess(this);
-    proc->setProgram(QStringLiteral("sidepad-toggle"));
-    proc->setArguments({folder.toLocalFile()});
+    proc->setProgram(QStringLiteral("proyecto"));
+    proc->setArguments({QStringLiteral("abrir"), folder.toLocalFile()});
     connect(proc, &QProcess::finished, proc, &QObject::deleteLater);
     connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError) {
         Q_EMIT operationFailed(QStringLiteral("open-sidepad"), proc->errorString());

@@ -43,7 +43,7 @@ public:
     // resultado que copyAbsolutePath en ese caso, no un error).
     Q_INVOKABLE void copyRelativePath(const QUrl &path);
 
-    // Feature 6 (ver docs §11): lanzar `foot`/`sidepad-toggle` ya
+    // Feature 6 (ver docs §11): lanzar `foot`/`proyecto` ya
     // instalados (ver home.nix/scripts.nix) — NO se reimplementa nada de
     // cómo se lanza una terminal, solo se le pasa la carpeta actual. Sin
     // seguimiento de "terminó bien" (a diferencia de run()): son procesos

@@ -2,34 +2,7 @@
 -- REGLAS DE VENTANAS Y CAPAS (Sintaxis Lua - Estilo Jakoolit / End4)
 -- ==============================================================================
 
--- Panel combinado: Claude Code (derecha) + Terminal (izquierda), mismo workspace especial
-hl.window_rule({
-  name = "claude-sidepad-style",
-  match = { class = "^(claude-sidepad)$" },
-  float = true,
-  size = {"monitor_w*0.47", "monitor_h*0.94-40"},
-  move = {"monitor_w*0.515", "monitor_h*0.03+40"},
-  rounding = 16,
-  border_size = 2,
-  border_color = "rgba(cba6f7ee) rgba(89b4faee) 45deg",
-  animation = "slide right",
-  opacity = "0.94 override 0.88 override",
-  dim_around = true
-})
-
-hl.window_rule({
-  name = "term-sidepad-style",
-  match = { class = "^(term-sidepad)$" },
-  float = true,
-  size = {"monitor_w*0.47", "monitor_h*0.94-40"},
-  move = {"monitor_w*0.015", "monitor_h*0.03+40"},
-  rounding = 16,
-  border_size = 2,
-  border_color = "rgba(89b4faee) rgba(a6e3a1ee) 225deg",
-  animation = "slide left",
-  opacity = "0.94 override 0.88 override"
-})
-
+hl.window_rule({ match = { class = "^proyecto-.*$" }, opacity = "0.95 override 0.90 override 1.0 override" })
 hl.window_rule({ match = { class = "^(foot)$" }, opacity = "0.80 override 0.70 override 1.0 override" })
 -- Hito 005 §6 (migración final: dolphin -> nixfm). Clase real verificada
 -- en vivo (lanzado en la sesión real, `hyprctl clients -j` contra la

@@ -28,7 +28,7 @@ in
       (import ./nixfm-fileops.nix { inherit pkgs; })
       (import ./nm-applet-ctl.nix { inherit pkgs; })
       (import ./prompt-palette.nix { inherit pkgs; })
-      (import ./sidepad-toggle.nix { inherit pkgs; })
+      (import ./proyecto.nix { inherit pkgs; })
       (import ./ssh-control.nix { inherit pkgs; })
       (import ./system-stats.nix { inherit pkgs; })
       (import ./workspace-wallpaper.nix { inherit pkgs; })

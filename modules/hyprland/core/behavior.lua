@@ -10,7 +10,7 @@ hl.config({
     smart_resizing = true,       -- Redimensionamiento basado en la posición del mouse hacia las esquinas
     precise_mouse_move = true,   -- MEJORA PRO: Soltar ventanas al arrastrarlas es mucho más exacto
     default_split_ratio = 1.0,   -- Asegura que las ventanas se dividan en un 50/50 perfecto al inicio
-    special_scale_factor = 0.95, -- Hace que el workspace especial (scratchpad) se vea un poco más pequeño para dar efecto de superposición
+    special_scale_factor = 1.0,
   },
 
   -- --- 2. CONFIGURACIÓN MISCELÁNEA (Limpieza visual y Rendimiento) ---
