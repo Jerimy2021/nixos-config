@@ -6,10 +6,14 @@ pkgs.writeShellScriptBin "hdmi-control" ''
   PWDUMP=${pkgs.pipewire}/bin/pw-dump
   JQ=${pkgs.jq}/bin/jq
   MODE="''${1:-status}"
+  EXTERNAL_MODE="''${EXTERNAL_DISPLAY_MODE:-preferred}"
 
   HDMI_NAME=""
-  for f in /sys/class/drm/card*-HDMI-A-*/status; do
-    [ -f "$f" ] || continue
+  for f in /sys/class/drm/card*-*/status; do
+    case "$f" in
+      *-HDMI-A-*/status | *-DP-*/status) ;;
+      *) continue ;;
+    esac
     if [ "$(cat "$f")" = "connected" ]; then
       HDMI_NAME=$(basename "$(dirname "$f")" | sed 's/^card[0-9]*-//')
       break
@@ -44,7 +48,7 @@ pkgs.writeShellScriptBin "hdmi-control" ''
         | . as $d
         | ($d.info.params.EnumProfile // [])[]
         | select(.available == "yes")
-        | select(.name == $pref or .name == $fallback)
+        | select(.name == $pref or (.name | startswith($fallback)))
         | {device: $d.id, index: .index, name: .name}
       ]
       | sort_by(.name != $pref)
@@ -81,27 +85,27 @@ pkgs.writeShellScriptBin "hdmi-control" ''
     extend)
       [ -z "$HDMI_NAME" ] && exit 0
       hl_monitor "eDP-1" "${panelMode}" "0x0" 1
-      hl_monitor "$HDMI_NAME" "preferred" "auto" 1
+      hl_monitor "$HDMI_NAME" "$EXTERNAL_MODE" "auto" 1
       switch_audio_profile "hdmi"
       set_default_sink_matching "hdmi"
       ;;
     mirror)
       [ -z "$HDMI_NAME" ] && exit 0
       hl_monitor "eDP-1" "${panelMode}" "0x0" 1
-      hl_monitor "$HDMI_NAME" "preferred" "0x0" 1 false "eDP-1"
+      hl_monitor "$HDMI_NAME" "$EXTERNAL_MODE" "0x0" 1 false "eDP-1"
       switch_audio_profile "hdmi"
       set_default_sink_matching "hdmi"
       ;;
     hdmi-only)
       [ -z "$HDMI_NAME" ] && exit 0
-      hl_monitor "$HDMI_NAME" "preferred" "0x0" 1
+      hl_monitor "$HDMI_NAME" "$EXTERNAL_MODE" "0x0" 1
       hl_monitor "eDP-1" "${panelMode}" "0x0" 1 true
       switch_audio_profile "hdmi"
       set_default_sink_matching "hdmi"
       ;;
     laptop-only)
       hl_monitor "eDP-1" "${panelMode}" "0x0" 1
-      [ -n "$HDMI_NAME" ] && hl_monitor "$HDMI_NAME" "preferred" "auto" 1 true
+      [ -n "$HDMI_NAME" ] && hl_monitor "$HDMI_NAME" "$EXTERNAL_MODE" "auto" 1 true
       switch_audio_profile "laptop"
       set_default_sink_matching "built-in"
       ;;

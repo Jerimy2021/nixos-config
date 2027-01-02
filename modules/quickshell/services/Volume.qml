@@ -53,6 +53,33 @@ Singleton {
         return node.description || node.name || "Dispositivo";
     }
 
+    function isDisplay(node) {
+        return /hdmi|displayport/i.test((node.name || "") + " " + (node.description || ""));
+    }
+
+    function shortName(node) {
+        if (!node) return "?";
+        if (root.isDisplay(node)) return "TV o monitor";
+        if (/^bluez/.test(node.name)) return node.description || "Bluetooth";
+        if (/^alsa_(output|input)\.pci/.test(node.name)) return "Laptop";
+        return node.description || node.name;
+    }
+
+    function nodeIcon(node) {
+        if (root.isDisplay(node)) return "\u{e333}";
+        if (/^bluez/.test(node.name)) return "\u{e310}";
+        return "\u{e31e}";
+    }
+
+    function useSink(node) {
+        Pipewire.preferredDefaultAudioSink = node;
+        Osd.notice(root.nodeIcon(node), "Sonido: " + root.shortName(node), true);
+    }
+
+    function useSource(node) {
+        Pipewire.preferredDefaultAudioSource = node;
+    }
+
     Component.onCompleted: refreshNodes()
 
     Connections {

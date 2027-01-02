@@ -49,6 +49,7 @@ ShellRoot {
     GoogleChat {}
     Media {}
     Cloud {}
+    Audio {}
 
     // Los singletons pragma Singleton de QML se crean perezosamente en el
     // primer acceso — este QtObject fuerza a WorkspaceSync a existir desde

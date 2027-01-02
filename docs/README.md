@@ -13,6 +13,7 @@ nuevo es un archivo nuevo.
 - [`NIXOS_ARCHITECTURE_HITO_007.md`](NIXOS_ARCHITECTURE_HITO_007.md) — hosts modulares (`modules/nixos`, `modules/home`), código sin comentarios y Claude Desktop oficial.
 - [`NIXOS_ARCHITECTURE_HITO_011.md`](NIXOS_ARCHITECTURE_HITO_011.md) — lector de huella y teclas de la ThinkPad P51, atajos por archivos e indicador en pantalla.
 - [`NIXOS_ARCHITECTURE_HITO_012.md`](NIXOS_ARCHITECTURE_HITO_012.md) — panel de proyecto en F12: Neovim, terminal y Claude Code conectados.
+- [`NIXOS_ARCHITECTURE_HITO_013.md`](NIXOS_ARCHITECTURE_HITO_013.md) — pantallas externas por la NVIDIA de la P51 y menú para elegir dónde suena.
 - [`NIXOS_FILEMANAGER_HITO05_PLAN.md`](NIXOS_FILEMANAGER_HITO05_PLAN.md) — plan de investigación/scope del Hito 005, aprobado antes de escribir código.
 - [`NIXOS_SHELL_VIDEO_ANALYSIS.md`](NIXOS_SHELL_VIDEO_ANALYSIS.md) — análisis de video del shell (QuickShell), insumo de varios follow-ups del Hito 004.
 

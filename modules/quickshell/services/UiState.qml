@@ -20,6 +20,7 @@ Singleton {
     readonly property bool googleChatMenuOpen: openPanel === "googleChatMenu"
     readonly property bool mediaMenuOpen: openPanel === "mediaMenu"
     readonly property bool cloudMenuOpen: openPanel === "cloudMenu"
+    readonly property bool audioMenuOpen: openPanel === "audioMenu"
 
     function openOnly(name) {
         root.openPanel = name;
@@ -48,6 +49,7 @@ Singleton {
     function toggleGoogleChatMenu() { toggle("googleChatMenu"); }
     function toggleMediaMenu() { toggle("mediaMenu"); }
     function toggleCloudMenu() { toggle("cloudMenu"); }
+    function toggleAudioMenu() { toggle("audioMenu"); }
 
     function closeAll() {
         root.openPanel = "";
@@ -81,6 +83,7 @@ Singleton {
         function toggleGoogleChatMenu(): void { root.toggleGoogleChatMenu(); }
         function toggleMediaMenu(): void { root.toggleMediaMenu(); }
         function toggleCloudMenu(): void { root.toggleCloudMenu(); }
+        function toggleAudioMenu(): void { root.toggleAudioMenu(); }
         function closeAll(): void { root.closeAll(); }
     }
 }

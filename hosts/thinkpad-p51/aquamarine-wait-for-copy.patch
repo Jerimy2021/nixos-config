@@ -1,0 +1,15 @@
+diff --git a/src/backend/drm/Renderer.cpp b/src/backend/drm/Renderer.cpp
+index 5e794de..a4e119e 100644
+--- a/src/backend/drm/Renderer.cpp
++++ b/src/backend/drm/Renderer.cpp
+@@ -1096,6 +1096,10 @@ CDRMRenderer::SBlitResult CDRMRenderer::blit(SP<IBuffer> from, SP<IBuffer> to, S
+     GLCALL(glBindVertexArray(0));
+     GLCALL(fromTex->unbind());
+ 
++    static const bool NO_EXPLICIT = envEnabled("AQ_MGPU_NO_EXPLICIT");
++    if (NO_EXPLICIT)
++        GLCALL(glFinish());
++
+     // get an explicit sync fd for the secondary gpu.
+     // when we pass buffers between gpus we should always use explicit sync,
+     // as implicit is not guaranteed at all

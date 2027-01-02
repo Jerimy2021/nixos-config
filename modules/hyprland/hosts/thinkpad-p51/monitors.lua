@@ -13,7 +13,7 @@ hl.monitor({
 -- Pantallas externas: HDMI / Mini DisplayPort
 hl.monitor({
   output = "",
-  mode = "preferred",
+  mode = os.getenv("EXTERNAL_DISPLAY_MODE") or "preferred",
   position = "auto",
   scale = 1
 })

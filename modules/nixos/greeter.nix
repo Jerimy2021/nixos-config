@@ -68,7 +68,8 @@ let
   '';
 
   compositor = pkgs.writeText "atmosfera-hyprland.lua" ''
-    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+    hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1 })
+    hl.monitor({ output = "", mode = os.getenv("EXTERNAL_DISPLAY_MODE") or "preferred", position = "auto", scale = 1 })
     hl.config({
       general = { border_size = 0, gaps_in = 0, gaps_out = 0 },
       animations = { enabled = false },

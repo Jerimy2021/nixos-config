@@ -32,7 +32,7 @@ Variants {
         // el borde real de la superficie Wayland (confirmado en vivo,
         // captura mostraba "Solo laptop" directamente ausente, no elidido
         // ni recortado a la mitad — la ventana entera terminaba ahí).
-        implicitHeight: 290
+        implicitHeight: 340
         color: "transparent"
         visible: shown || hideDelay.running
         exclusiveZone: 0
@@ -173,6 +173,13 @@ Variants {
                         icon: "󰌢"
                         label: "Solo laptop"
                         onClicked: Hdmi.setLaptopOnly()
+                    }
+                    ModeButton {
+                        icon: "󰕾"
+                        label: "Elegir dónde suena"
+                        enabled: true
+                        opacity: 1
+                        onClicked: UiState.toggleAudioMenu()
                     }
                 }
             }

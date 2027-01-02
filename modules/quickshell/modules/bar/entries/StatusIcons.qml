@@ -42,6 +42,13 @@ Item {
             }
 
             IconButton {
+                icon: Volume.muted ? "\u{e04f}" : "\u{e050}"
+                active: UiState.audioMenuOpen
+                onClicked: UiState.toggleAudioMenu()
+                onRightClicked: Volume.toggleSinkMuted()
+            }
+
+            IconButton {
                 icon: "\u{e1a7}"
                 active: BluetoothStatus.powered || UiState.bluetoothMenuOpen
                 onClicked: UiState.toggleBluetoothMenu()
